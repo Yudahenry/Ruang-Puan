@@ -24,7 +24,12 @@ $warnaStatusLaporan = [
 'diverifikasi' => 'bg-indigo-50 text-indigo-800 border-indigo-200/90 ring-1 ring-indigo-500/10',
 'diproses' => 'bg-amber-50 text-amber-800 border-amber-200/90 ring-1 ring-amber-500/10',
 'diteruskan_ke_lembaga' => 'bg-purple-50 text-purple-800 border-purple-200/90 ring-1 ring-purple-500/10',
+'diteruskan' => 'bg-purple-50 text-purple-800 border-purple-200/90 ring-1 ring-purple-500/10',
+'diterima_instansi' => 'bg-blue-50 text-blue-800 border-blue-200/90 ring-1 ring-blue-500/10',
+'ditangani' => 'bg-indigo-50 text-indigo-800 border-indigo-200/90 ring-1 ring-indigo-500/10',
+'menunggu_verifikasi' => 'bg-amber-50 text-amber-800 border-amber-200/90 ring-1 ring-amber-500/10',
 'selesai' => 'bg-emerald-50 text-emerald-800 border-emerald-200/90 ring-1 ring-emerald-500/10',
+'ditolak' => 'bg-rose-50 text-rose-800 border-rose-200/90 ring-1 ring-rose-500/10',
 'ditutup' => 'bg-stone-100 text-stone-700 border-stone-200/90 ring-1 ring-stone-400/10',
 ];
 @endphp

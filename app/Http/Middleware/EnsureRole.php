@@ -19,6 +19,15 @@ class EnsureRole
             abort(403, 'Unauthorized action.');
         }
 
+        // Akun instansi harus berstatus aktif baik di tabel users maupun instansis
+        if ($role === 'instansi') {
+            $user = $request->user();
+            $instansi = $user->instansi;
+            if (!$instansi || $instansi->status_verifikasi !== 'aktif' || $user->status !== 'aktif') {
+                abort(403, 'Akun instansi Anda belum diverifikasi atau dinonaktifkan.');
+            }
+        }
+
         return $next($request);
     }
 }

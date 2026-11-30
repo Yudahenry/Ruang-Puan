@@ -20,7 +20,7 @@ class AuthenticatedSessionController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
-            'role' => ['required', 'in:pengguna,konselor,admin'], // Validasi pilihan role dari form login
+            'role' => ['required', 'in:pengguna,konselor,admin,instansi'], // Validasi pilihan role dari form login
         ]);
 
         // Ambil data role yang dipilih user dari form
@@ -67,6 +67,8 @@ class AuthenticatedSessionController extends Controller
             return redirect()->intended(route('admin.dashboard'));
         } elseif ($user->role === 'konselor') {
             return redirect()->intended(route('konselor.dashboard'));
+        } elseif ($user->role === 'instansi') {
+            return redirect()->intended(route('instansi.dashboard'));
         }
 
         return redirect()->intended(route('dashboard'));

@@ -28,6 +28,7 @@
                 <a href="{{ route('admin.direktori.index') }}" class="block px-3 py-2 rounded-lg hover:bg-purple-800 transition {{ request()->routeIs('admin.direktori.*') ? 'bg-purple-800 font-semibold' : '' }}">Direktori Layanan</a>
                 
                 <p class="text-xs font-semibold text-purple-300 uppercase tracking-wider mt-6 mb-2">Persetujuan & Akun</p>
+                <a href="{{ route('admin.instansi.index') }}" class="block px-3 py-2 rounded-lg hover:bg-purple-800 transition {{ request()->routeIs('admin.instansi.*') ? 'bg-purple-800 font-semibold' : '' }}">Kelola Instansi Mitra</a>
                 <a href="{{ route('admin.konselor.index') }}" class="block px-3 py-2 rounded-lg hover:bg-purple-800 transition {{ request()->routeIs('admin.konselor.*') ? 'bg-purple-800 font-semibold' : '' }}">Verifikasi Konselor</a>
                 <a href="{{ route('admin.users.index') }}" class="block px-3 py-2 rounded-lg hover:bg-purple-800 transition {{ request()->routeIs('admin.users.*') ? 'bg-purple-800 font-semibold' : '' }}">Kelola Akun Pengguna</a>
             </nav>

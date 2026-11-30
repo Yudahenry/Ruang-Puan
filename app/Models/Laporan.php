@@ -9,12 +9,26 @@ class Laporan extends Model
     protected $table = 'laporans';
 
     public const STATUS_LIST = [
-        'diterima', 'diverifikasi', 'diproses', 'diteruskan_ke_lembaga', 'selesai', 'ditutup',
+        'diterima',
+        'diverifikasi',
+        'diproses',
+        'diteruskan_ke_lembaga',
+        'diteruskan',
+        'diterima_instansi',
+        'ditangani',
+        'menunggu_verifikasi',
+        'selesai',
+        'ditolak',
+        'ditutup',
     ];
 
     // Langkah yang ditampilkan di stepper pelacakan
     public const LANGKAH = [
-        'diterima', 'diverifikasi', 'diproses', 'diteruskan_ke_lembaga', 'selesai',
+        'diterima',
+        'diverifikasi',
+        'diteruskan',
+        'ditangani',
+        'selesai',
     ];
 
     protected $fillable = [
@@ -25,6 +39,10 @@ class Laporan extends Model
         'kronologi',
         'waktu_kejadian',
         'lokasi_kejadian',
+        'provinsi_kode',
+        'kota_kode',
+        'kecamatan_kode',
+        'alamat_detail',
         'anonim',
         'status',
     ];
@@ -44,6 +62,31 @@ class Laporan extends Model
         return $this->belongsTo(Admin::class, 'ditangani_oleh');
     }
 
+    public function provinsi()
+    {
+        return $this->belongsTo(WilayahProvinsi::class, 'provinsi_kode', 'kode');
+    }
+
+    public function kota()
+    {
+        return $this->belongsTo(WilayahKota::class, 'kota_kode', 'kode');
+    }
+
+    public function kecamatan()
+    {
+        return $this->belongsTo(WilayahKecamatan::class, 'kecamatan_kode', 'kode');
+    }
+
+    public function penugasans()
+    {
+        return $this->hasMany(PenugasanLaporan::class);
+    }
+
+    public function penugasanAktif()
+    {
+        return $this->hasOne(PenugasanLaporan::class)->latestOfMany();
+    }
+
     public function buktiLaporans()
     {
         return $this->hasMany(BuktiLaporan::class);
@@ -61,10 +104,42 @@ class Laporan extends Model
             'diverifikasi'          => 'Diverifikasi',
             'diproses'              => 'Diproses',
             'diteruskan_ke_lembaga' => 'Diteruskan ke Lembaga',
+            'diteruskan'            => 'Diteruskan ke Instansi',
+            'diterima_instansi'     => 'Diterima Instansi',
+            'ditangani'             => 'Sedang Ditangani',
+            'menunggu_verifikasi'   => 'Menunggu Verifikasi Admin',
             'selesai'               => 'Selesai',
+            'ditolak'               => 'Ditolak',
             'ditutup'               => 'Ditutup',
             default                 => ucfirst(str_replace('_', ' ', (string) $status)),
         };
+    }
+
+    public function getLokasiLengkapAttribute(): string
+    {
+        $parts = [];
+
+        if (!empty($this->alamat_detail)) {
+            $parts[] = $this->alamat_detail;
+        }
+
+        if ($this->kecamatan) {
+            $parts[] = 'Kec. ' . $this->kecamatan->nama;
+        }
+
+        if ($this->kota) {
+            $parts[] = $this->kota->nama;
+        }
+
+        if ($this->provinsi) {
+            $parts[] = $this->provinsi->nama;
+        }
+
+        if (!empty($parts)) {
+            return implode(', ', $parts);
+        }
+
+        return $this->lokasi_kejadian ?: 'Lokasi tidak disebutkan';
     }
 
     public function statusLabel(): string
@@ -83,6 +158,16 @@ class Laporan extends Model
             'lainnya'           => 'Lainnya',
             default             => ucfirst(str_replace('_', ' ', (string) $this->jenis_kasus)),
         };
+    }
+
+    public function getKodeLaporanAttribute(): string
+    {
+        return $this->kode_pelacakan ?? ('LP-' . str_pad((string) $this->id, 5, '0', STR_PAD_LEFT));
+    }
+
+    public function getJudulAttribute(): string
+    {
+        return 'Laporan ' . $this->jenisKasusLabel();
     }
 }
 

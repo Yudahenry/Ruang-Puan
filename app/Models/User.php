@@ -62,6 +62,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(Konselor::class);
     }
 
+    public function instansi()
+    {
+        return $this->hasOne(Instansi::class);
+    }
+
+    public function isInstansi(): bool
+    {
+        return $this->role === 'instansi';
+    }
+
     public function laporans()
     {
         return $this->hasMany(Laporan::class);

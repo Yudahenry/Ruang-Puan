@@ -30,7 +30,7 @@ class BerandaController extends Controller
         // Metrik Laporan
         $totalLaporan = Laporan::where('user_id', $userId)->count();
         $laporanAktif = Laporan::where('user_id', $userId)
-            ->whereIn('status', ['diterima', 'diverifikasi', 'diproses', 'diteruskan_ke_lembaga'])
+            ->whereIn('status', ['diterima', 'diverifikasi', 'diproses', 'diteruskan_ke_lembaga', 'diteruskan', 'diterima_instansi', 'ditangani', 'menunggu_verifikasi'])
             ->count();
         $laporanSelesai = Laporan::where('user_id', $userId)
             ->whereIn('status', ['selesai', 'ditutup'])

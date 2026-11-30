@@ -3,17 +3,27 @@
 @section('pengguna-content')
 @php
     $langkah    = \App\Models\Laporan::LANGKAH;
-    $idx        = array_search($laporan->status, $langkah, true);
-    $ditutup    = $laporan->status === 'ditutup';
+    $statusNormalized = match ($laporan->status) {
+        'diterima_instansi', 'diteruskan_ke_lembaga' => 'diteruskan',
+        'diproses', 'menunggu_verifikasi' => 'ditangani',
+        default => $laporan->status,
+    };
+    $idx        = array_search($statusNormalized, $langkah, true);
+    $ditutup    = in_array($laporan->status, ['ditutup', 'ditolak'], true);
     $tanggapans = $laporan->tanggapanLaporans;
 
     $titik = [
-        'diterima'             => 'bg-sky-500',
-        'diverifikasi'         => 'bg-indigo-500',
-        'diproses'             => 'bg-amber-500',
+        'diterima'              => 'bg-sky-500',
+        'diverifikasi'          => 'bg-indigo-500',
+        'diproses'              => 'bg-amber-500',
         'diteruskan_ke_lembaga' => 'bg-violet-500',
-        'selesai'              => 'bg-emerald-500',
-        'ditutup'              => 'bg-gray-500',
+        'diteruskan'            => 'bg-purple-500',
+        'diterima_instansi'     => 'bg-blue-500',
+        'ditangani'             => 'bg-indigo-500',
+        'menunggu_verifikasi'   => 'bg-amber-500',
+        'selesai'               => 'bg-emerald-500',
+        'ditolak'               => 'bg-rose-500',
+        'ditutup'               => 'bg-gray-500',
     ];
 
     $ikonLangkah = ['📥', '🔍', '⚙️', '🏛️', '✅'];
@@ -124,7 +134,7 @@
             </div>
             <div class="bg-[#FCFAF8] border border-[#DCD5DD] rounded-xl p-4">
                 <dt class="text-[#746B77]">Lokasi kejadian</dt>
-                <dd class="font-semibold text-[#3E293F] mt-1">{{ $laporan->lokasi_kejadian ?: '-' }}</dd>
+                <dd class="font-semibold text-[#3E293F] mt-1">{{ $laporan->lokasi_lengkap }}</dd>
             </div>
         </dl>
 

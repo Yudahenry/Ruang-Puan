@@ -7,7 +7,12 @@
         'diverifikasi'          => 'border-l-indigo-400',
         'diproses'              => 'border-l-amber-400',
         'diteruskan_ke_lembaga' => 'border-l-violet-400',
+        'diteruskan'            => 'border-l-purple-400',
+        'diterima_instansi'     => 'border-l-blue-400',
+        'ditangani'             => 'border-l-indigo-500',
+        'menunggu_verifikasi'   => 'border-l-amber-500',
         'selesai'               => 'border-l-emerald-500',
+        'ditolak'               => 'border-l-rose-400',
         'ditutup'               => 'border-l-gray-400',
     ];
 @endphp
@@ -115,7 +120,10 @@
                             <p class="text-base font-bold font-serif text-[#3E293F] mt-1">{{ $laporan->jenisKasusLabel() }}</p>
                             <p class="text-xs text-[#746B77] mt-1">
                                 Dikirim {{ $laporan->created_at?->translatedFormat('d F Y, H:i') }}
-                                &middot; {{ $laporan->buktiLaporans()->count() }} bukti
+                                &middot; {{ $laporan->buktiLaporans()->count() }} berkas bukti
+                            </p>
+                            <p class="text-xs text-[#746B77] mt-0.5 truncate max-w-xl">
+                                📍 {{ $laporan->lokasi_lengkap }}
                             </p>
                         </div>
 

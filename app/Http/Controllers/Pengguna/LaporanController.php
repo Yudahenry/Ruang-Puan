@@ -32,7 +32,7 @@ class LaporanController extends Controller
 
         $ringkasan = [
             'total'   => $user->laporans()->count(),
-            'aktif'   => $user->laporans()->whereIn('status', ['diterima', 'diverifikasi', 'diproses', 'diteruskan_ke_lembaga'])->count(),
+            'aktif'   => $user->laporans()->whereIn('status', ['diterima', 'diverifikasi', 'diproses', 'diteruskan_ke_lembaga', 'diteruskan', 'diterima_instansi', 'ditangani', 'menunggu_verifikasi'])->count(),
             'selesai' => $user->laporans()->whereIn('status', ['selesai', 'ditutup'])->count(),
         ];
 
@@ -72,15 +72,47 @@ class LaporanController extends Controller
 
         $kodePelacakan = 'RP-' . strtoupper(Str::random(8));
 
+        // Susun teks lokasi kejadian untuk menjaga kompatibilitas data lama
+        $lokasiTeks = $validated['lokasi_kejadian'] ?? null;
+        if (empty($lokasiTeks)) {
+            $partsLokasi = [];
+            if (!empty($validated['alamat_detail'])) {
+                $partsLokasi[] = $validated['alamat_detail'];
+            }
+            if (!empty($validated['kecamatan_kode'])) {
+                $kec = \App\Models\WilayahKecamatan::find($validated['kecamatan_kode']);
+                if ($kec) {
+                    $partsLokasi[] = 'Kec. ' . $kec->nama;
+                }
+            }
+            if (!empty($validated['kota_kode'])) {
+                $kota = \App\Models\WilayahKota::find($validated['kota_kode']);
+                if ($kota) {
+                    $partsLokasi[] = $kota->nama;
+                }
+            }
+            if (!empty($validated['provinsi_kode'])) {
+                $prov = \App\Models\WilayahProvinsi::find($validated['provinsi_kode']);
+                if ($prov) {
+                    $partsLokasi[] = $prov->nama;
+                }
+            }
+            $lokasiTeks = !empty($partsLokasi) ? implode(', ', $partsLokasi) : 'Lokasi tidak disebutkan';
+        }
+
         $laporan = Laporan::create([
-            'user_id' => auth()->id(),
-            'kode_pelacakan' => $kodePelacakan,
-            'jenis_kasus' => $validated['jenis_kasus'],
-            'kronologi' => $validated['kronologi'],
-            'waktu_kejadian' => $waktuKejadian,
-            'lokasi_kejadian' => $validated['lokasi_kejadian'],
-            'anonim' => $request->boolean('anonim', true),
-            'status' => 'diterima',
+            'user_id'          => auth()->id(),
+            'kode_pelacakan'   => $kodePelacakan,
+            'jenis_kasus'      => $validated['jenis_kasus'],
+            'kronologi'        => $validated['kronologi'],
+            'waktu_kejadian'   => $waktuKejadian,
+            'lokasi_kejadian'  => $lokasiTeks,
+            'provinsi_kode'    => $validated['provinsi_kode'] ?? null,
+            'kota_kode'        => $validated['kota_kode'] ?? null,
+            'kecamatan_kode'   => $validated['kecamatan_kode'] ?? null,
+            'alamat_detail'    => $validated['alamat_detail'] ?? null,
+            'anonim'           => $request->boolean('anonim', true),
+            'status'           => 'diterima',
         ]);
 
         if ($request->hasFile('bukti')) {
