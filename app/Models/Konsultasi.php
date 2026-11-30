@@ -32,13 +32,28 @@ class Konsultasi extends Model
         return $this->pemesanan?->jadwalKonsultasi;
     }
 
+    /**
+     * Normalisasi jam ke format H:i:s agar kompatibel dengan nilai MySQL time (H:i:s)
+     * maupun string H:i yang mungkin disimpan di tempat lain.
+     */
+    private function normJam(string $jam): string
+    {
+        // Jika sudah H:i:s kembalikan apa adanya, jika H:i tambahkan :00
+        return strlen($jam) === 5 ? $jam . ':00' : $jam;
+    }
+
     public function waktuMulai(): ?Carbon
     {
         $j = $this->jadwal;
         if (!$j) {
             return null;
         }
-        return Carbon::parse(Carbon::parse($j->tanggal)->format('Y-m-d') . ' ' . $j->jam_mulai);
+        $tz = config('app.timezone', 'Asia/Jakarta');
+        return Carbon::createFromFormat(
+            'Y-m-d H:i:s',
+            Carbon::parse($j->tanggal)->format('Y-m-d') . ' ' . $this->normJam((string) $j->jam_mulai),
+            $tz
+        );
     }
 
     public function waktuSelesai(): ?Carbon
@@ -48,9 +63,10 @@ class Konsultasi extends Model
             return null;
         }
 
+        $tz      = config('app.timezone', 'Asia/Jakarta');
         $tanggal = Carbon::parse($j->tanggal)->format('Y-m-d');
-        $selesai = Carbon::parse($tanggal . ' ' . $j->jam_selesai);
-        $mulai   = Carbon::parse($tanggal . ' ' . $j->jam_mulai);
+        $selesai = Carbon::createFromFormat('Y-m-d H:i:s', $tanggal . ' ' . $this->normJam((string) $j->jam_selesai), $tz);
+        $mulai   = Carbon::createFromFormat('Y-m-d H:i:s', $tanggal . ' ' . $this->normJam((string) $j->jam_mulai), $tz);
 
         // Jika jam selesai lebih kecil dari jam mulai, berarti sesi melewati tengah malam
         if ($selesai->lessThanOrEqualTo($mulai)) {
