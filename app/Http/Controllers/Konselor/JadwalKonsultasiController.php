@@ -3,32 +3,39 @@
 namespace App\Http\Controllers\Konselor;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\JadwalKonsultasi;
+use Illuminate\Http\Request;
 
 class JadwalKonsultasiController extends Controller
 {
     public function index()
     {
         $user = auth()->user();
-        
+
         if (!$user->konselor) {
             abort(403, 'Akses ditolak. Anda belum terdaftar sebagai konselor.');
         }
 
         $konselor = $user->konselor;
 
-        // Ambil data kelengkapan profil untuk kontrol UI
         $kelengkapan = $konselor->kelengkapanProfil();
         $isProfilLengkap = $konselor->isProfilLengkap();
 
-        // Ambil daftar jadwal milik konselor yang sedang login
-        $jadwals = JadwalKonsultasi::where('konselor_id', $konselor->id)
+        $queryJadwal = JadwalKonsultasi::where('konselor_id', $konselor->id);
+
+        if (method_exists(JadwalKonsultasi::class, 'pemesanans')) {
+            $queryJadwal->with(['pemesanans' => function ($q) {
+                $q->whereNotIn('status', ['batal', 'dibatalkan', 'ditolak', 'expired'])
+                  ->with('user')
+                  ->latest();
+            }]);
+        }
+
+        $jadwals = $queryJadwal
             ->orderBy('tanggal', 'desc')
             ->orderBy('jam_mulai', 'asc')
             ->get();
 
-        // Kirim variabel ke view konselor.jadwal
         return view('konselor.jadwal', compact('konselor', 'jadwals', 'kelengkapan', 'isProfilLengkap'));
     }
 
@@ -36,12 +43,10 @@ class JadwalKonsultasiController extends Controller
     {
         $user = auth()->user();
 
-        // 1. Pengecekan status akun konselor
         if ($user->status === 'nonaktif') {
             return redirect()->back()->with('error', 'Akun Anda sedang dinonaktifkan oleh admin. Anda tidak dapat menambah jadwal.');
         }
 
-        // 2. Pengecekan kelengkapan profil & kredensial wajib (Server-side validation)
         $konselor = $user->konselor;
         if (!$konselor || !$konselor->isProfilLengkap()) {
             return redirect()->route('konselor.profil.edit')
@@ -54,8 +59,21 @@ class JadwalKonsultasiController extends Controller
             'jam_selesai' => 'required|after:jam_mulai',
         ]);
 
+        // Cegah slot tumpang tindih pada tanggal yang sama untuk konselor ini
+        $bentrok = JadwalKonsultasi::where('konselor_id', $konselor->id)
+            ->whereDate('tanggal', $request->tanggal)
+            ->where('jam_mulai', '<', $request->jam_selesai)
+            ->where('jam_selesai', '>', $request->jam_mulai)
+            ->exists();
+
+        if ($bentrok) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Slot jadwal bertabrakan dengan jadwal praktik Anda yang sudah ada pada tanggal tersebut.');
+        }
+
         JadwalKonsultasi::create([
-            'konselor_id' => $user->konselor->id,
+            'konselor_id' => $konselor->id,
             'tanggal' => $request->tanggal,
             'jam_mulai' => $request->jam_mulai,
             'jam_selesai' => $request->jam_selesai,
@@ -68,7 +86,7 @@ class JadwalKonsultasiController extends Controller
     public function destroy($id)
     {
         $jadwal = JadwalKonsultasi::findOrFail($id);
-        
+
         if ($jadwal->konselor_id === auth()->user()->konselor->id) {
             $jadwal->delete();
             return back()->with('success', 'Jadwal berhasil dihapus.');

@@ -3,16 +3,29 @@
 namespace App\Http\Controllers\Pengguna;
 
 use App\Http\Controllers\Controller;
-use App\Models\Konselor;
 use App\Models\JadwalKonsultasi;
+use App\Models\Konselor;
 use App\Models\Pemesanan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class KonsultasiController extends Controller
 {
+    private const STATUS_PESANAN_AKTIF = [
+        'pending',
+        'menunggu_pembayaran',
+        'menunggu_konfirmasi',
+        'terkonfirmasi',
+        'terjadwal',
+        'berlangsung',
+        'lunas',
+        'selesai',
+    ];
+
     /**
      * Menghitung waktu berakhir slot berdasarkan tanggal dan jam_selesai.
      */
@@ -33,29 +46,59 @@ class KonsultasiController extends Controller
     }
 
     /**
-     * Mengembalikan koleksi jadwal yang jam sesinya masih berlaku (belum selesai).
+     * Mengambil daftar jadwal_id yang sedang memiliki pesanan aktif.
+     */
+    private function getJadwalTerpakaiIds()
+    {
+        return Pemesanan::whereIn('status', self::STATUS_PESANAN_AKTIF)
+            ->pluck('jadwal_id')
+            ->filter()
+            ->unique()
+            ->values();
+    }
+
+    /**
+     * Mengembalikan koleksi jadwal yang jam sesinya masih berlaku dan belum dibooking user lain.
      */
     private function filterJadwalAktif($jadwals)
     {
         $sekarang = now();
+        $jadwalTerpakaiIds = $this->getJadwalTerpakaiIds()->flip();
 
-        return $jadwals->filter(function ($jadwal) use ($sekarang) {
-            return $sekarang->lessThan($this->getWaktuBerakhirSlot($jadwal));
+        return $jadwals->filter(function ($jadwal) use ($sekarang, $jadwalTerpakaiIds) {
+            if ($sekarang->greaterThanOrEqualTo($this->getWaktuBerakhirSlot($jadwal))) {
+                return false;
+            }
+
+            if (strtolower((string) ($jadwal->status ?? 'tersedia')) !== 'tersedia') {
+                return false;
+            }
+
+            if ($jadwalTerpakaiIds->has($jadwal->id)) {
+                return false;
+            }
+
+            return ! Pemesanan::where('jadwal_id', $jadwal->id)
+                ->whereIn('status', self::STATUS_PESANAN_AKTIF)
+                ->exists();
         })->values();
     }
 
     public function index(Request $request)
     {
+        $jadwalTerpakaiIds = $this->getJadwalTerpakaiIds();
+
         $collection = Konselor::where('status_verifikasi', 'disetujui')
             ->whereHas('user', fn ($q) => $q->where('status', 'aktif'))
-            ->with(['user', 'jadwalKonsultasis' => function ($query) {
+            ->with(['user', 'jadwalKonsultasis' => function ($query) use ($jadwalTerpakaiIds) {
                 $query->whereDate('tanggal', '>=', now()->toDateString())
+                      ->where('status', 'tersedia')
+                      ->whereNotIn('id', $jadwalTerpakaiIds)
                       ->orderBy('tanggal', 'asc')
                       ->orderBy('jam_mulai', 'asc');
             }])
             ->get();
 
-        // Saring slot yang jam sesinya sudah habis agar tidak dianggap jadwal aktif
         $collection->each(function ($konselor) {
             $konselor->setRelation(
                 'jadwalKonsultasis',
@@ -95,7 +138,7 @@ class KonsultasiController extends Controller
             });
         }
 
-        // 4. Filter Ketersediaan Jadwal (selama masih ada jadwal aktif / jam sesi belum habis)
+        // 4. Filter Ketersediaan Jadwal (selama masih ada jadwal tersedia & belum terbooking)
         if ($request->filled('ketersediaan')) {
             $collection = $collection->filter(function ($k) use ($request) {
                 if ($request->ketersediaan === 'tersedia') {
@@ -115,14 +158,12 @@ class KonsultasiController extends Controller
         } elseif ($sort === 'tarif_tertinggi') {
             $collection = $collection->sortByDesc(fn ($k) => (int) ($k->tarif ?? $k->biaya_konsultasi ?? $k->harga ?? 150000));
         } else {
-            // Urutkan berdasarkan jadwal terdekat
             $collection = $collection->sortBy(function ($k) {
                 $first = $k->jadwalKonsultasis->first();
                 return $first ? ($first->tanggal . ' ' . $first->jam_mulai) : '9999-12-31 23:59:59';
             });
         }
 
-        // Paginasi 6 konselor per halaman (mempertahankan nama variabel $konsolors)
         $perPage = 6;
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
         $konsolors = new LengthAwarePaginator(
@@ -145,8 +186,12 @@ class KonsultasiController extends Controller
             404
         );
 
-        $konselor->load(['user', 'jadwalKonsultasis' => function ($query) {
+        $jadwalTerpakaiIds = $this->getJadwalTerpakaiIds();
+
+        $konselor->load(['user', 'jadwalKonsultasis' => function ($query) use ($jadwalTerpakaiIds) {
             $query->whereDate('tanggal', '>=', now()->toDateString())
+                  ->where('status', 'tersedia')
+                  ->whereNotIn('id', $jadwalTerpakaiIds)
                   ->orderBy('tanggal', 'asc')
                   ->orderBy('jam_mulai', 'asc');
         }]);
@@ -165,45 +210,55 @@ class KonsultasiController extends Controller
             'jadwal_id' => 'required|exists:jadwal_konsultasis,id',
         ]);
 
-        $jadwal = JadwalKonsultasi::with('konselor.user')->findOrFail($request->jadwal_id);
+        try {
+            $pemesanan = DB::transaction(function () use ($request) {
+                $jadwal = JadwalKonsultasi::with('konselor.user')
+                    ->where('id', $request->jadwal_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-        // Konselor nonaktif tidak boleh dibooking
-        if (! $jadwal->konselor?->user || $jadwal->konselor->user->status !== 'aktif') {
-            return back()->withErrors(['jadwal' => 'Konselor ini sedang tidak tersedia.']);
+                if (! $jadwal->konselor?->user || $jadwal->konselor->user->status !== 'aktif') {
+                    throw ValidationException::withMessages([
+                        'jadwal' => 'Konselor ini sedang tidak tersedia.',
+                    ]);
+                }
+
+                if (now()->greaterThanOrEqualTo($this->getWaktuBerakhirSlot($jadwal))) {
+                    throw ValidationException::withMessages([
+                        'jadwal' => 'Sesi jadwal konsultasi ini sudah selesai/berakhir.',
+                    ]);
+                }
+
+                $sudahAdaPesananAktif = Pemesanan::where('jadwal_id', $jadwal->id)
+                    ->whereIn('status', self::STATUS_PESANAN_AKTIF)
+                    ->lockForUpdate()
+                    ->exists();
+
+                if ($sudahAdaPesananAktif || strtolower((string) $jadwal->status) !== 'tersedia') {
+                    throw ValidationException::withMessages([
+                        'jadwal' => 'Maaf, slot jadwal ini sudah dibooking oleh pengguna lain.',
+                    ]);
+                }
+
+                $tarifKonselor = $jadwal->konselor->tarif ?? $jadwal->konselor->harga ?? 150000;
+
+                $pesananBaru = Pemesanan::create([
+                    'user_id' => Auth::id(),
+                    'jadwal_id' => $jadwal->id,
+                    'status' => 'menunggu_pembayaran',
+                    'total_biaya' => $tarifKonselor,
+                ]);
+
+                $jadwal->update(['status' => 'terpesan']);
+
+                return $pesananBaru;
+            });
+
+            return redirect()->route('konsultasi.tagihan', $pemesanan->id)
+                             ->with('success', 'Pemesanan konsultasi berhasil dibuat. Silakan lakukan pembayaran.');
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors())->withInput();
         }
-
-        // Jika jam sesi sudah habis, tolak booking (status di DB tetap aman)
-        if (now()->greaterThanOrEqualTo($this->getWaktuBerakhirSlot($jadwal))) {
-            return back()->withErrors(['jadwal' => 'Sesi jadwal konsultasi ini sudah selesai/berakhir.']);
-        }
-
-        // Cegah user yang sama memesan slot yang sama secara ganda
-        $sudahDipesanUserIni = Pemesanan::where('user_id', Auth::id())
-            ->where('jadwal_id', $jadwal->id)
-            ->whereIn('status', ['pending', 'menunggu_pembayaran', 'terkonfirmasi', 'lunas', 'selesai'])
-            ->exists();
-
-        if ($sudahDipesanUserIni) {
-            return back()->withErrors(['jadwal' => 'Anda sudah melakukan pemesanan pada slot jadwal ini.']);
-        }
-
-        // Mengambil tarif asli dari konselor (mendukung berbagai nama kolom database)
-        $tarifKonselor = $jadwal->konselor->tarif ?? $jadwal->konselor->harga ?? 150000;
-
-        $pemesanan = Pemesanan::create([
-            'user_id' => Auth::id(),
-            'jadwal_id' => $jadwal->id,
-            'status' => 'menunggu_pembayaran',
-            'total_biaya' => $tarifKonselor,
-        ]);
-
-        // Tandai slot sebagai terpesan selama belum selesai (tetap bisa dipesan user lain)
-        if ($jadwal->status !== 'terpesan') {
-            $jadwal->update(['status' => 'terpesan']);
-        }
-
-        return redirect()->route('konsultasi.tagihan', $pemesanan->id)
-                         ->with('success', 'Pemesanan konsultasi berhasil dibuat. Silakan lakukan pembayaran.');
     }
 
     public function showTagihan($id)
@@ -215,7 +270,6 @@ class KonsultasiController extends Controller
 
     public function bayar(Request $request, $id)
     {
-        // Validasi ketat input pembayaran sesuai form baru
         $request->validate([
             'metode_pembayaran' => 'required|string|in:Transfer Bank,E-Wallet',
             'jenis_bank' => 'required_if:metode_pembayaran,Transfer Bank|nullable|string',
@@ -226,7 +280,6 @@ class KonsultasiController extends Controller
 
         $pemesanan = Pemesanan::findOrFail($id);
 
-        // Menggabungkan detail metode, jenis, dan nomor agar tersimpan rapi
         $detailMetode = $request->metode_pembayaran;
         if ($request->metode_pembayaran === 'Transfer Bank') {
             $detailMetode = "Transfer Bank ({$request->jenis_bank} - No. Rek: {$request->no_rekening})";

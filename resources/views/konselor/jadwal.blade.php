@@ -19,15 +19,15 @@
                 <div class="flex items-center gap-2 mb-1.5">
                     <span class="text-[10px] font-bold text-[#643B62] uppercase tracking-widest">Manajemen Waktu</span>
                     <span class="text-[#DCD5DD]">&bull;</span>
-                    <span class="text-xs text-[#746B77]">Slot Konsultasi Klien</span>
+                    <span class="text-xs text-[#746B77]">Slot Konsultasi Klien (Maks. 1 Orang / Slot)</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-serif font-bold text-[#3E293F] tracking-tight">Kelola Jadwal Praktik</h1>
                 <p class="text-xs sm:text-sm text-[#746B77] mt-1 font-light max-w-xl">
-                    Buat dan atur slot waktu luang Anda agar klien dapat melihat ketersediaan Anda dan melakukan pemesanan (booking) konsultasi.
+                    Buat dan atur slot waktu luang Anda agar klien dapat melihat ketersediaan Anda. Setiap slot hanya dapat dipesan oleh 1 orang.
                 </p>
             </div>
             <div class="shrink-0">
-                <a href="{{ route('konselor.dashboard') }}" 
+                <a href="{{ route('konselor.dashboard') }}"
                    class="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-[#EEE7F2] text-[#643B62] hover:text-[#3E293F] rounded-xl text-xs font-semibold border border-[#DCD5DD] shadow-2xs transition group">
                     <svg class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     <span>Kembali ke Dashboard</span>
@@ -36,16 +36,7 @@
         </div>
     </div>
 
-    <!-- Alert Notifikasi Flash (Menggunakan SVG Icons Outline) -->
-    @if(session('success'))
-        <div class="p-4 bg-emerald-50 text-emerald-800 rounded-2xl text-xs font-semibold shadow-2xs border border-emerald-300 flex items-center gap-3">
-            <div class="w-6 h-6 rounded-full bg-emerald-200 text-emerald-800 flex items-center justify-center shrink-0">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-            </div>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
-
+    <!-- Alert Error & Warning (Notifikasi sukses dipusatkan di layout agar tidak muncul 2 kali) -->
     @if(session('error'))
         <div class="p-4 bg-rose-50 text-rose-800 rounded-2xl text-xs font-semibold shadow-2xs border border-rose-300 flex items-center gap-3">
             <div class="w-6 h-6 rounded-full bg-rose-200 text-rose-800 flex items-center justify-center shrink-0">
@@ -85,7 +76,7 @@
                     <h4 class="font-bold text-sm text-[#3E293F]">Pembuatan Jadwal Praktik Terkunci Sementara</h4>
                 </div>
                 <p class="text-xs text-[#746B77] max-w-2xl leading-relaxed font-light">
-                    Profil dan dokumen kredensial Anda baru terisi <strong class="tabular-nums font-semibold text-[#3E293F]">{{ $detailKelengkapan['persentase'] ?? 0 }}%</strong>. Anda wajib melengkapi data profil, informasi tarif, spesialisasi, dan nomor/dokumen STR & SIPP sebelum dapat membuka slot jadwal konsultasi untuk klien.
+                    Profil dan dokumen kredensial Anda baru terisi <strong class="tabular-nums font-semibold text-[#3E293F]">{{ $detailKelengkapan['persentase'] ?? 0 }}%</strong>. Anda wajib melengkapi data profil, informasi tarif, spesialisasi, dan nomor/dokumen STR &amp; SIPP sebelum dapat membuka slot jadwal konsultasi untuk klien.
                 </p>
                 @if(!empty($detailKelengkapan['missing']))
                     <p class="text-[11px] text-amber-900 font-semibold pt-1">
@@ -93,7 +84,7 @@
                     </p>
                 @endif
             </div>
-            <a href="{{ route('konselor.profil.edit') }}" 
+            <a href="{{ route('konselor.profil.edit') }}"
                class="px-5 py-3 bg-[#643B62] hover:bg-[#3E293F] text-white rounded-2xl text-xs font-bold transition shrink-0 inline-flex items-center gap-2 shadow-sm hover:shadow-md group">
                 <span>Lengkapi Profil Sekarang</span>
                 <span class="transition-transform group-hover:translate-x-0.5">&rarr;</span>
@@ -112,6 +103,7 @@
 
         <form action="{{ route('konselor.jadwal.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-4 gap-4 {{ !$profilLengkap ? 'opacity-60' : '' }}">
             @csrf
+            <input type="hidden" name="kuota" value="1">
             <div>
                 <label class="block text-xs font-bold text-[#3E293F] mb-1.5">Tanggal Praktik</label>
                 <input type="date" name="tanggal" required {{ !$profilLengkap ? 'disabled' : '' }} class="w-full rounded-2xl border border-[#DCD5DD] bg-[#FCFAF8] text-xs p-3.5 text-[#3E293F] focus:ring-1 focus:ring-[#643B62] focus:border-[#643B62] focus:outline-none shadow-2xs transition {{ !$profilLengkap ? 'cursor-not-allowed bg-stone-100' : '' }}">
@@ -167,17 +159,20 @@
                 <tbody class="divide-y divide-[#DCD5DD]/50">
                     @forelse($jadwals as $jadwal)
                         @php
-                            $daftarPesanan = $jadwal->pemesanans ?? $jadwal->bookings ?? collect();
+                            $daftarPesanan = ($jadwal->pemesanans ?? $jadwal->bookings ?? collect())
+                                ->whereNotIn('status', ['batal', 'dibatalkan', 'ditolak', 'expired'])
+                                ->take(1)
+                                ->values();
 
-                            // Fallback ambil langsung dari model Pemesanan jika relasi di $jadwal kosong
                             if ($daftarPesanan->isEmpty() && class_exists(\App\Models\Pemesanan::class)) {
                                 $daftarPesanan = \App\Models\Pemesanan::with('user')
                                     ->where('jadwal_id', $jadwal->id)
+                                    ->whereNotIn('status', ['batal', 'dibatalkan', 'ditolak', 'expired'])
                                     ->latest()
+                                    ->take(1)
                                     ->get();
                             }
 
-                            // Cek apakah waktu sesi (tanggal + jam_selesai) sudah habis
                             $tanggalSaja = \Carbon\Carbon::parse($jadwal->tanggal)->format('Y-m-d');
                             $jamSelesaiStr = $jadwal->jam_selesai ?: ($jadwal->jam_mulai ?: '23:59:59');
                             if (strlen($jamSelesaiStr) === 5) {
@@ -193,11 +188,11 @@
                                 $statusClass = 'bg-stone-100 text-stone-700 border-stone-200';
                                 $dotClass = 'bg-stone-400';
                             } elseif ($hasPesanan) {
-                                $statusLabel = 'Terpesan';
+                                $statusLabel = 'Terpesan (1/1)';
                                 $statusClass = 'bg-amber-50 text-amber-800 border-amber-200';
                                 $dotClass = 'bg-amber-500';
                             } else {
-                                $statusLabel = ucfirst($jadwal->status ?? 'tersedia');
+                                $statusLabel = 'Tersedia (0/1)';
                                 $statusClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
                                 $dotClass = 'bg-emerald-500';
                             }
@@ -218,7 +213,7 @@
                                     <span>{{ $statusLabel }}</span>
                                 </span>
                                 @if($daftarPesanan->isNotEmpty())
-                                    <span class="ml-1.5 text-[11px] text-[#746B77]">({{ $daftarPesanan->count() }} pemesan)</span>
+                                    <span class="ml-1.5 text-[11px] text-[#746B77]">(1 pemesan)</span>
                                 @endif
                             </td>
                             <td class="py-4 px-4 text-right">
@@ -226,7 +221,7 @@
                                     @if($daftarPesanan->isNotEmpty())
                                     <button type="button"
                                             onclick="togglePemesan({{ $jadwal->id }})"
-                                            title="Lihat daftar pemesan pada sesi ini"
+                                            title="Lihat pemesan pada sesi ini"
                                             class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#DCD5DD] bg-[#FCFAF8] hover:bg-[#EEE7F2] text-[#643B62] font-semibold transition text-xs shadow-2xs cursor-pointer">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -248,48 +243,42 @@
                             </td>
                         </tr>
 
-                        {{-- Panel Daftar Pemesan pada Sesi Ini (Muncul saat tombol pemesan diklik) --}}
+                        {{-- Panel Pemesan pada Sesi Ini --}}
                         <tr id="pemesan-row-{{ $jadwal->id }}" class="hidden bg-[#FCFAF8]">
                             <td colspan="4" class="px-5 py-4 border-t border-[#DCD5DD]/50">
                                 <div class="flex items-center justify-between mb-3">
                                     <p class="text-xs font-bold text-[#3E293F]">
-                                        Daftar Pengguna yang Booking Sesi ({{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }} WIB)
+                                        Pengguna yang Booking Sesi ({{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }} WIB)
                                     </p>
-                                    <span class="text-[11px] text-[#746B77]">Total: {{ $daftarPesanan->count() }} orang</span>
+                                    <span class="text-[11px] text-[#746B77]">Kuota: 1 orang</span>
                                 </div>
 
                                 @if($daftarPesanan->isNotEmpty())
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                                        @foreach($daftarPesanan as $index => $pesanan)
-                                            @php
-                                                $pemesan = $pesanan->user ?? null;
-                                                $namaPemesan = $pemesan?->nama ?? $pemesan?->name ?? $pemesan?->email ?? 'Pengguna #' . ($pesanan->user_id ?? ($index + 1));
-                                                $emailPemesan = $pemesan?->email;
-                                            @endphp
-                                            <div class="bg-white border border-[#DCD5DD] rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-2xs">
-                                                <div class="min-w-0">
-                                                    <p class="text-xs font-semibold text-[#3E293F] truncate">
-                                                        {{ $index + 1 }}. {{ $namaPemesan }}
-                                                    </p>
-                                                    @if($emailPemesan && $namaPemesan !== $emailPemesan)
-                                                        <p class="text-[11px] text-[#746B77] truncate">{{ $emailPemesan }}</p>
-                                                    @endif
-                                                </div>
-                                                @if(!empty($pesanan->status))
-                                                    <span class="px-2 py-0.5 rounded-full bg-[#EEE7F2] text-[#643B62] text-[10px] font-semibold whitespace-nowrap">
-                                                        {{ ucfirst(str_replace('_', ' ', $pesanan->status)) }}
-                                                    </span>
-                                                @endif
-                                            </div>
-                                        @endforeach
+                                    @php
+                                        $pesanan = $daftarPesanan->first();
+                                        $pemesan = $pesanan->user ?? null;
+                                        $namaPemesan = $pemesan?->nama ?? $pemesan?->name ?? $pemesan?->email ?? 'Pengguna #' . ($pesanan->user_id ?? 1);
+                                        $emailPemesan = $pemesan?->email;
+                                    @endphp
+                                    <div class="bg-white border border-[#DCD5DD] rounded-2xl px-4 py-3 flex items-center justify-between gap-2 shadow-2xs max-w-md">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-semibold text-[#3E293F] truncate">{{ $namaPemesan }}</p>
+                                            @if($emailPemesan && $namaPemesan !== $emailPemesan)
+                                                <p class="text-[11px] text-[#746B77] truncate">{{ $emailPemesan }}</p>
+                                            @endif
+                                        </div>
+                                        @if(!empty($pesanan->status))
+                                            <span class="px-2.5 py-0.5 rounded-full bg-[#EEE7F2] text-[#643B62] text-[10px] font-semibold whitespace-nowrap">
+                                                {{ ucfirst(str_replace('_', ' ', $pesanan->status)) }}
+                                            </span>
+                                        @endif
                                     </div>
                                 @else
-                                    <p class="text-xs text-[#746B77]">Belum ada data pemesanan yang tercatat pada slot jadwal ini.</p>
+                                    <p class="text-xs text-[#746B77]">Belum ada pemesan pada slot jadwal ini.</p>
                                 @endif
                             </td>
                         </tr>
                     @empty
-                        {{-- Empty State Berbingkai Indah --}}
                         <tr>
                             <td colspan="4" class="text-center py-12 px-4">
                                 <div class="w-16 h-16 rounded-3xl bg-[#EEE7F2] text-[#643B62] flex items-center justify-center mx-auto mb-3 ring-8 ring-[#EEE7F2]/40 shadow-inner">
