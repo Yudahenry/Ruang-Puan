@@ -43,33 +43,71 @@
             </div>
         </div>
 
-        <!-- Card 4: Total Uang Masuk Konsultasi Berbayar -->
-        @php
-            $totalUangMasuk = 0;
-            if (class_exists('\App\Models\Pembayaran') && \Illuminate\Support\Facades\Schema::hasTable('pembayarans')) {
-                $totalUangMasuk = \App\Models\Pembayaran::where('status', 'berhasil')->sum('jumlah');
-            } elseif (class_exists('\App\Models\Pemesanan') && \Illuminate\Support\Facades\Schema::hasTable('pemesanans')) {
-                $totalUangMasuk = \App\Models\Pemesanan::sum('total_biaya');
-            } elseif (class_exists('\App\Models\Konsultasi') && \Illuminate\Support\Facades\Schema::hasTable('konsultasis')) {
-                foreach (['harga', 'biaya', 'tarif', 'total_harga', 'total_biaya', 'nominal'] as $kolom) {
-                    if (\Illuminate\Support\Facades\Schema::hasColumn('konsultasis', $kolom)) {
-                        $totalUangMasuk = \App\Models\Konsultasi::sum($kolom);
-                        break;
-                    }
-                }
-            }
-        @endphp
+        <!-- Card 4: Mitra Instansi Aktif -->
         <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100 flex items-center justify-between">
             <div>
-                <p class="text-sm text-gray-500 font-medium">Konsultasi / Transaksi</p>
-                <h3 class="text-2xl font-bold text-gray-800 mt-1">
-                    Rp {{ number_format($totalUangMasuk, 0, ',', '.') }}
-                </h3>
+                <p class="text-sm text-gray-500 font-medium">Mitra Instansi</p>
+                <h3 class="text-2xl font-bold text-gray-800 mt-1">{{ class_exists('\App\Models\Instansi') ? \App\Models\Instansi::where('status_verifikasi', 'aktif')->count() : 0 }}</h3>
             </div>
-            <div class="p-3 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center">
-                <svg style="width: 24px; height: 24px; min-width: 24px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <div class="p-3 bg-teal-50 text-teal-600 rounded-lg flex items-center justify-center">
+                <svg style="width: 24px; height: 24px; min-width: 24px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
             </div>
         </div>
+    </div>
+
+    <!-- Alert / Prioritas Perhatian Instansi -->
+    @php
+        $menungguVerifikasiBukti = class_exists('\App\Models\PenugasanLaporan')
+            ? \App\Models\PenugasanLaporan::where('status', 'menunggu_verifikasi')->count()
+            : 0;
+        $belumDiresponsLewatBatas = class_exists('\App\Models\PenugasanLaporan')
+            ? \App\Models\PenugasanLaporan::where('status', 'menunggu')->where('batas_respons_at', '<', now())->count()
+            : 0;
+    @endphp
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <!-- Card: Menunggu Verifikasi Bukti -->
+        <a href="{{ route('admin.laporan.index', ['status' => 'menunggu_verifikasi']) }}" class="block bg-amber-50/80 border border-amber-200 hover:border-amber-300 p-5 rounded-xl shadow-sm transition hover:shadow-md">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold text-amber-800 uppercase tracking-wider">Perlu Tindakan Admin</span>
+                        <h4 class="text-lg font-bold text-gray-900 mt-0.5">Menunggu Verifikasi Bukti</h4>
+                        <p class="text-xs text-amber-700 mt-0.5">Instansi telah mengunggah bukti penanganan dan menandai selesai</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-3xl font-extrabold text-amber-900">{{ $menungguVerifikasiBukti }}</span>
+                    <span class="block text-xs font-medium text-amber-700">Laporan</span>
+                </div>
+            </div>
+        </a>
+
+        <!-- Card: Belum direspons instansi (lewat batas) -->
+        <a href="{{ route('admin.laporan.index', ['status' => 'diteruskan']) }}" class="block bg-rose-50/80 border border-rose-200 hover:border-rose-300 p-5 rounded-xl shadow-sm transition hover:shadow-md">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-rose-100 text-rose-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold text-rose-800 uppercase tracking-wider">Peringatan Keterlambatan</span>
+                        <h4 class="text-lg font-bold text-gray-900 mt-0.5">Belum Direspons Instansi</h4>
+                        <p class="text-xs text-rose-700 mt-0.5">Melewati batas waktu respons penugasan (SLA lewat)</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-3xl font-extrabold text-rose-900">{{ $belumDiresponsLewatBatas }}</span>
+                    <span class="block text-xs font-medium text-rose-700">Penugasan</span>
+                </div>
+            </div>
+        </a>
     </div>
 
     <!-- Pintasan / Menu Cepat -->

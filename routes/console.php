@@ -67,3 +67,6 @@ Artisan::command('make:konselor {email}', function (string $email) {
     
     $this->info("User {$email} is now a verified Konselor!");
 });
+
+// Penjadwalan pemeriksaan otomatis SLA penugasan instansi
+\Illuminate\Support\Facades\Schedule::command('penugasan:cek-terlambat')->hourly();

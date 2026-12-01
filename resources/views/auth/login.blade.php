@@ -150,6 +150,7 @@
                             class="w-full rounded-xl border border-[#DCD5DD] bg-white px-4 py-3 text-xs text-[#3E293F] focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] focus:outline-none transition shadow-inner">
                         <option value="pengguna">Pengguna / Pelapor</option>
                         <option value="konselor">Konselor / Psikolog</option>
+                        <option value="instansi">Instansi Mitra / Pendamping</option>
                         <option value="admin">Administrator</option>
                     </select>
                 </div>

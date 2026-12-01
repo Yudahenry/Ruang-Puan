@@ -121,28 +121,183 @@
         </div>
     </div>
 
-    {{-- Lokasi Kejadian --}}
-    <div class="space-y-1.5">
-        <label for="lokasi_kejadian" class="block text-xs font-bold text-[#3E293F] uppercase tracking-wider">Lokasi kejadian</label>
-        <div class="relative">
-            <input 
-                id="lokasi_kejadian" 
-                type="text" 
-                name="lokasi_kejadian" 
-                value="{{ old('lokasi_kejadian') }}"
-                required
-                placeholder="Contoh: wilayah, tempat, atau platform online"
-                class="w-full rounded-2xl border @error('lokasi_kejadian') border-rose-600 ring-1 ring-rose-600 @else border-[#DCD5DD] @enderror bg-[#FCFAF8] px-4 py-3 pr-10 text-xs sm:text-sm text-[#3E293F] placeholder-[#746B77]/50 focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] transition focus:outline-none shadow-inner">
-            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#746B77]">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
+    {{-- Lokasi Kejadian Terstruktur (Dropdown Berantai Provinsi -> Kota -> Kecamatan + Alamat Detail) --}}
+    <div class="space-y-4 pt-2 border-t border-[#DCD5DD]/50"
+         x-data="{
+             provinsis: [],
+             kotas: [],
+             kecamatans: [],
+             selectedProvinsi: '{{ old('provinsi_kode', '') }}',
+             selectedKota: '{{ old('kota_kode', '') }}',
+             selectedKecamatan: '{{ old('kecamatan_kode', '') }}',
+             loadingProvinsi: false,
+             loadingKota: false,
+             loadingKecamatan: false,
+
+             async init() {
+                 await this.fetchProvinsi();
+                 if (this.selectedProvinsi) {
+                     await this.fetchKota(this.selectedProvinsi, false);
+                     if (this.selectedKota) {
+                         await this.fetchKecamatan(this.selectedKota, false);
+                     }
+                 }
+             },
+
+             async fetchProvinsi() {
+                 this.loadingProvinsi = true;
+                 try {
+                     const res = await fetch('{{ route('api.wilayah.provinsi') }}');
+                     this.provinsis = await res.json();
+                 } catch (e) {
+                     console.error('Gagal memuat provinsi', e);
+                 } finally {
+                     this.loadingProvinsi = false;
+                 }
+             },
+
+             async onProvinsiChange() {
+                 this.selectedKota = '';
+                 this.selectedKecamatan = '';
+                 this.kotas = [];
+                 this.kecamatans = [];
+                 if (!this.selectedProvinsi) return;
+                 await this.fetchKota(this.selectedProvinsi, true);
+             },
+
+             async fetchKota(provKode, reset = true) {
+                 this.loadingKota = true;
+                 try {
+                     const res = await fetch(`{{ route('api.wilayah.kota') }}?provinsi_kode=${provKode}`);
+                     this.kotas = await res.json();
+                     if (reset) {
+                         this.selectedKota = '';
+                         this.selectedKecamatan = '';
+                         this.kecamatans = [];
+                     }
+                 } catch (e) {
+                     console.error('Gagal memuat kota', e);
+                 } finally {
+                     this.loadingKota = false;
+                 }
+             },
+
+             async onKotaChange() {
+                 this.selectedKecamatan = '';
+                 this.kecamatans = [];
+                 if (!this.selectedKota) return;
+                 await this.fetchKecamatan(this.selectedKota, true);
+             },
+
+             async fetchKecamatan(kotaKode, reset = true) {
+                 this.loadingKecamatan = true;
+                 try {
+                     const res = await fetch(`{{ route('api.wilayah.kecamatan') }}?kota_kode=${kotaKode}`);
+                     this.kecamatans = await res.json();
+                     if (reset) {
+                         this.selectedKecamatan = '';
+                     }
+                 } catch (e) {
+                     console.error('Gagal memuat kecamatan', e);
+                 } finally {
+                     this.loadingKecamatan = false;
+                 }
+             }
+         }">
+
+        <div>
+            <label class="block text-xs font-bold text-[#3E293F] uppercase tracking-wider">
+                Lokasi Kejadian Terstruktur <span class="text-rose-500">*</span>
+            </label>
+            <p class="text-xs text-[#746B77] mt-0.5">Informasi wilayah digunakan sistem untuk merekomendasikan instansi rujukan terdekat.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            {{-- Dropdown Provinsi --}}
+            <div class="space-y-1">
+                <label for="provinsi_kode" class="block text-[11px] font-bold text-[#746B77]">Provinsi <span class="text-rose-500">*</span></label>
+                <div class="relative">
+                    <select 
+                        id="provinsi_kode" 
+                        name="provinsi_kode" 
+                        required
+                        x-model="selectedProvinsi" 
+                        @change="onProvinsiChange()"
+                        class="w-full rounded-2xl border @error('provinsi_kode') border-rose-600 ring-1 ring-rose-600 @else border-[#DCD5DD] @enderror bg-[#FCFAF8] px-3.5 py-3 text-xs sm:text-sm text-[#3E293F] focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] transition focus:outline-none shadow-inner cursor-pointer">
+                        <option value="">-- Pilih Provinsi --</option>
+                        <template x-for="prov in provinsis" :key="prov.kode">
+                            <option :value="prov.kode" x-text="prov.nama" :selected="prov.kode == selectedProvinsi"></option>
+                        </template>
+                    </select>
+                </div>
+                @error('provinsi_kode')
+                    <p class="text-xs text-rose-600 mt-0.5">{{ $message }}</p>
+                @enderror
+            </div>
+
+            {{-- Dropdown Kota / Kabupaten --}}
+            <div class="space-y-1">
+                <label for="kota_kode" class="block text-[11px] font-bold text-[#746B77]">Kota / Kabupaten <span class="text-rose-500">*</span></label>
+                <div class="relative">
+                    <select 
+                        id="kota_kode" 
+                        name="kota_kode" 
+                        required
+                        x-model="selectedKota" 
+                        @change="onKotaChange()"
+                        :disabled="!selectedProvinsi || loadingKota"
+                        class="w-full rounded-2xl border @error('kota_kode') border-rose-600 ring-1 ring-rose-600 @else border-[#DCD5DD] @enderror bg-[#FCFAF8] px-3.5 py-3 text-xs sm:text-sm text-[#3E293F] focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] transition focus:outline-none shadow-inner disabled:bg-stone-100 disabled:cursor-not-allowed cursor-pointer">
+                        <option value="">-- Pilih Kota / Kab --</option>
+                        <template x-for="kota in kotas" :key="kota.kode">
+                            <option :value="kota.kode" x-text="kota.nama" :selected="kota.kode == selectedKota"></option>
+                        </template>
+                    </select>
+                </div>
+                @error('kota_kode')
+                    <p class="text-xs text-rose-600 mt-0.5">{{ $message }}</p>
+                @enderror
+            </div>
+
+            {{-- Dropdown Kecamatan --}}
+            <div class="space-y-1">
+                <label for="kecamatan_kode" class="block text-[11px] font-bold text-[#746B77]">Kecamatan (Opsional)</label>
+                <div class="relative">
+                    <select 
+                        id="kecamatan_kode" 
+                        name="kecamatan_kode" 
+                        x-model="selectedKecamatan"
+                        :disabled="!selectedKota || loadingKecamatan"
+                        class="w-full rounded-2xl border @error('kecamatan_kode') border-rose-600 ring-1 ring-rose-600 @else border-[#DCD5DD] @enderror bg-[#FCFAF8] px-3.5 py-3 text-xs sm:text-sm text-[#3E293F] focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] transition focus:outline-none shadow-inner disabled:bg-stone-100 disabled:cursor-not-allowed cursor-pointer">
+                        <option value="">-- Pilih Kecamatan --</option>
+                        <template x-for="kec in kecamatans" :key="kec.kode">
+                            <option :value="kec.kode" x-text="kec.nama" :selected="kec.kode == selectedKecamatan"></option>
+                        </template>
+                    </select>
+                </div>
+                @error('kecamatan_kode')
+                    <p class="text-xs text-rose-600 mt-0.5">{{ $message }}</p>
+                @enderror
             </div>
         </div>
-        <p class="text-xs text-[#746B77]">Tuliskan lokasi atau perkiraan tempat yang kamu ingat.</p>
-        @error('lokasi_kejadian')
-            <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
-        @enderror
+
+        {{-- Alamat Detail / Patokan Tempat --}}
+        <div class="space-y-1.5">
+            <label for="alamat_detail" class="block text-[11px] font-bold text-[#746B77]">
+                Alamat Detail / Tempat Spesifik <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+                <textarea 
+                    id="alamat_detail" 
+                    name="alamat_detail" 
+                    rows="2" 
+                    required
+                    placeholder="Contoh: Jl. Mangga No. 12, RT 02 / RW 05, atau di area kantor / sekolah / rumah"
+                    class="w-full rounded-2xl border @error('alamat_detail') border-rose-600 ring-1 ring-rose-600 @else border-[#DCD5DD] @enderror bg-[#FCFAF8] px-4 py-3 text-xs sm:text-sm text-[#3E293F] placeholder-[#746B77]/50 focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] transition focus:outline-none resize-y shadow-inner leading-relaxed">{{ old('alamat_detail') }}</textarea>
+            </div>
+            <p class="text-[11px] text-[#746B77]">Tuliskan nama jalan, gedung, atau patokan tempat yang kamu ingat sebisanya.</p>
+            @error('alamat_detail')
+                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+            @enderror
+        </div>
     </div>
 </div>

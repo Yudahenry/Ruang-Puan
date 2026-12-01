@@ -96,6 +96,13 @@ Route::get('/edukasi', [EdukasiController::class, 'index'])->name('edukasi.index
 Route::get('/edukasi/{id}', [EdukasiController::class, 'show'])->name('edukasi.show');
 Route::get('/direktori', [DirektoriController::class, 'index'])->name('direktori.index');
 
+// Endpoint data wilayah Indonesia (JSON untuk dropdown berantai)
+Route::prefix('api/wilayah')->name('api.wilayah.')->group(function () {
+    Route::get('/provinsi', [\App\Http\Controllers\WilayahController::class, 'provinsi'])->name('provinsi');
+    Route::get('/kota', [\App\Http\Controllers\WilayahController::class, 'kota'])->name('kota');
+    Route::get('/kecamatan', [\App\Http\Controllers\WilayahController::class, 'kecamatan'])->name('kecamatan');
+});
+
 Route::middleware(['auth', 'role:pengguna'])->prefix('pelaporan')->name('pelaporan.')->group(function () {
     Route::get('/buat', [LaporanController::class, 'create'])->name('buat');
     Route::post('/', [LaporanController::class, 'store'])->name('store');
@@ -111,6 +118,11 @@ Route::middleware(['auth:web,admin', 'role:admin'])->prefix('admin')->name('admi
         Route::get('/', [AdminLaporanController::class, 'index'])->name('index');
         Route::get('/{id}', [AdminLaporanController::class, 'show'])->name('show');
         Route::patch('/{id}', [AdminLaporanController::class, 'updateStatus'])->name('update');
+        Route::post('/{id}/verifikasi-awal', [AdminLaporanController::class, 'verifikasiAwal'])->name('verifikasi-awal');
+        Route::post('/{id}/teruskan', [AdminLaporanController::class, 'teruskanKeInstansi'])->name('teruskan');
+        Route::post('/penugasan/{penugasanId}/setujui-bukti', [AdminLaporanController::class, 'setujuiBukti'])->name('setujui-bukti');
+        Route::post('/penugasan/{penugasanId}/tolak-bukti', [AdminLaporanController::class, 'tolakBukti'])->name('tolak-bukti');
+        Route::get('/bukti-penanganan/{buktiId}', [AdminLaporanController::class, 'unduhBuktiPenanganan'])->name('bukti-penanganan');
     });
 
     Route::get('/edukasi', [AdminEdukasiController::class, 'index'])->name('edukasi.index');
@@ -128,6 +140,9 @@ Route::middleware(['auth:web,admin', 'role:admin'])->prefix('admin')->name('admi
     Route::put('/direktori/{id}', [AdminDirektoriController::class, 'update'])->name('direktori.update');
     Route::patch('/direktori/{id}/toggle-status', [AdminDirektoriController::class, 'toggleStatus'])->name('direktori.toggle-status');
     Route::delete('/direktori/{id}', [AdminDirektoriController::class, 'destroy'])->name('direktori.destroy');
+
+    Route::resource('instansi', \App\Http\Controllers\Admin\AdminInstansiController::class)->except(['show']);
+    Route::patch('/instansi/{id}/toggle-status', [\App\Http\Controllers\Admin\AdminInstansiController::class, 'toggleStatus'])->name('instansi.toggle-status');
 
     Route::get('/konselor', [AdminKonselorController::class, 'index'])->name('konselor.index');
     Route::post('/konselor/{id}/verifikasi', [AdminKonselorController::class, 'verifikasi'])->name('konselor.verifikasi');
@@ -180,6 +195,20 @@ Route::middleware(['auth', 'verified', 'role:konselor'])->prefix('konselor')->na
     });
 });
 
+Route::middleware(['auth', 'verified', 'role:instansi'])->prefix('instansi')->name('instansi.')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\Instansi\InstansiDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/laporan', [\App\Http\Controllers\Instansi\InstansiLaporanController::class, 'index'])->name('laporan.index');
+    Route::get('/laporan/{id}', [\App\Http\Controllers\Instansi\InstansiLaporanController::class, 'show'])->name('laporan.show');
+    Route::post('/laporan/{id}/terima', [\App\Http\Controllers\Instansi\InstansiLaporanController::class, 'terima'])->name('laporan.terima');
+    Route::post('/laporan/{id}/tolak', [\App\Http\Controllers\Instansi\InstansiLaporanController::class, 'tolak'])->name('laporan.tolak');
+    Route::post('/laporan/{id}/update-penanganan', [\App\Http\Controllers\Instansi\InstansiLaporanController::class, 'updatePenanganan'])->name('laporan.update-penanganan');
+    Route::post('/laporan/{id}/tandai-selesai', [\App\Http\Controllers\Instansi\InstansiLaporanController::class, 'tandaiSelesai'])->name('laporan.tandai-selesai');
+    Route::get('/riwayat', [\App\Http\Controllers\Instansi\InstansiLaporanController::class, 'riwayat'])->name('riwayat');
+    Route::get('/profil', [\App\Http\Controllers\Instansi\InstansiProfilController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil', [\App\Http\Controllers\Instansi\InstansiProfilController::class, 'update'])->name('profil.update');
+    Route::get('/bukti/{id}', [\App\Http\Controllers\Instansi\InstansiBuktiController::class, 'unduh'])->name('bukti.unduh');
+});
+
 Route::middleware(['auth:web,admin', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', function () {
         return view('admin.dashboard');
@@ -194,6 +223,9 @@ Route::middleware(['auth', 'verified'])->get('/dashboard', function () {
     }
     if ($user->role === 'konselor') {
         return redirect()->route('konselor.dashboard');
+    }
+    if ($user->role === 'instansi') {
+        return redirect()->route('instansi.dashboard');
     }
 
     return redirect()->route('pengguna.dashboard');
