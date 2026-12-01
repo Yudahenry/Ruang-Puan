@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-label="Logo Ruang Puan">
+    <circle cx="50" cy="50" r="50" fill="#643B62"/>
+    <path d="M27.7 75.6V46.6a22.3 22.3 0 0 1 44.6 0v29" stroke="#FCFAF8" stroke-width="4.8" stroke-linecap="round"/>
+    <path d="M41.1 75.6V48.6a10 11.3 0 1 1 10 11.3H41.1" stroke="#FCFAF8" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="51.1" cy="48.6" r="2.8" fill="#FCFAF8"/>
+</svg>

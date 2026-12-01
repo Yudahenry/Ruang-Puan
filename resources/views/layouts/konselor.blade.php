@@ -13,13 +13,9 @@
         <!-- Brand Logo -->
         <div class="flex items-center space-x-3">
             <a href="{{ route('konselor.dashboard') }}" class="flex items-center space-x-3 group">
-                <div class="w-10 h-10 rounded-2xl bg-[#643B62] text-white flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform duration-200">
-                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4 21l3.39-.97C8.93 20.66 10.42 21 12 21c4.97 0 9-4.03 9-9s-4.03-9-9-9z"/>
-                        <path d="M12 7v6"/>
-                        <path d="M9 10h6"/>
-                    </svg>
-                </div>
+                <img src="{{ asset('images/logo-ruang-puan.svg') }}"
+                     alt="Logo Ruang Puan"
+                     class="w-10 h-10 rounded-full object-cover shrink-0 shadow-sm group-hover:scale-105 transition-transform duration-200">
                 <div>
                     <span class="font-serif font-bold text-xl text-[#3E293F] tracking-tight block leading-tight">Ruang Puan</span>
                     <span class="text-[11px] text-[#746B77] italic block leading-tight">Ruang untuk didengar</span>

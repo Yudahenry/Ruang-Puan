@@ -27,11 +27,9 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
                 <!-- Brand Logo -->
                 <a href="{{ url('/') }}" class="flex items-center space-x-3 group">
-                    <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-inner group-hover:scale-105 transition-all duration-200">
-                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.115 6.845l.209-.13a12.01 12.01 0 002.5-2.5m-11.45-6.65a4 4 0 11-7.5 3.5m7.5-3.5a4 4 0 10-7.5 3.5" />
-                        </svg>
-                    </div>
+                    <img src="{{ asset('images/logo-ruang-puan.svg') }}"
+                         alt="Logo Ruang Puan"
+                         class="w-11 h-11 rounded-full object-cover shrink-0 border border-white/20 shadow-sm group-hover:scale-105 transition-all duration-200">
                     <div>
                         <span class="text-2xl font-serif font-bold tracking-tight text-white group-hover:text-[#EEE7F2] transition-colors duration-200">Ruang Puan</span>
                         <span class="block text-[10px] uppercase tracking-widest text-[#EEE7F2]/80 font-semibold">SDGs 5 • Kesetaraan Gender</span>

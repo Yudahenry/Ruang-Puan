@@ -22,11 +22,9 @@
     <div class="hidden lg:flex lg:w-1/2 bg-[#EEE7F2] rounded-3xl p-10 xl:p-12 flex-col justify-between">
         <div>
             <div class="flex items-center gap-3 mb-14">
-                <div class="w-11 h-11 rounded-2xl bg-[#643B62] flex items-center justify-center shadow-inner">
-                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 20c-4 0-7-2.5-7-6 3 0 5 1 7 3 2-2 4-3 7-3 0 3.5-3 6-7 6zM12 4c1.5 2 2.5 4 2.5 6S13.5 14 12 17c-1.5-3-2.5-5-2.5-7S10.5 6 12 4z"/>
-                    </svg>
-                </div>
+                <img src="{{ asset('images/logo-ruang-puan.svg') }}"
+                     alt="Logo Ruang Puan"
+                     class="w-11 h-11 rounded-full object-cover shrink-0 shadow-sm">
                 <div>
                     <p class="font-serif font-bold text-base leading-tight text-[#3E293F]">Ruang Puan</p>
                     <p class="text-[10px] text-[#746B77]">Ruang untuk didengar.</p>
@@ -87,9 +85,9 @@
         {{-- Bar Atas --}}
         <div class="flex items-center justify-between">
             <div class="flex lg:hidden items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-[#643B62] flex items-center justify-center shadow-inner">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20c-4 0-7-2.5-7-6 3 0 5 1 7 3 2-2 4-3 7-3 0 3.5-3 6-7 6zM12 4c1.5 2 2.5 4 2.5 6S13.5 14 12 17c-1.5-3-2.5-5-2.5-7S10.5 6 12 4z"/></svg>
-                </div>
+                <img src="{{ asset('images/logo-ruang-puan.svg') }}"
+                     alt="Logo Ruang Puan"
+                     class="w-9 h-9 rounded-full object-cover shrink-0 shadow-sm">
                 <p class="font-serif font-bold text-sm text-[#3E293F]">Ruang Puan</p>
             </div>
             <a href="#" class="ml-auto inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#643B62] hover:underline">
