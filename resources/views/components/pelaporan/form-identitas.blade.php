@@ -1,11 +1,11 @@
 <div class="space-y-4">
     <div class="flex items-start gap-3.5">
-        <div class="w-7 h-7 rounded-full bg-[#EEE7F2] text-[#643B62] text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5 shadow-inner">
+        <div class="w-7 h-7 rounded-full bg-soft text-mauve-dark text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
             01
         </div>
         <div>
-            <h2 class="text-lg font-serif font-bold text-[#3E293F] tracking-tight">Bagaimana kamu ingin melapor?</h2>
-            <p class="text-xs text-[#746B77] mt-0.5">Pilih cara identitasmu ditampilkan dalam laporan.</p>
+            <h2 class="text-lg font-serif font-bold text-plum tracking-tight">Bagaimana kamu ingin melapor?</h2>
+            <p class="text-xs text-muted mt-0.5">Pilih cara identitasmu ditampilkan dalam laporan.</p>
         </div>
     </div>
 

@@ -5,16 +5,16 @@
 <style>
     .ed-wrap{max-width:860px}
     .ed-field{margin-bottom:20px}
-    .ed-field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:#2b1f29}
-    .ed-field input,.ed-field select{width:100%;border:1px solid #e5dde4;background:#fdfaf6;border-radius:10px;padding:10px 12px;font-size:14px;color:#2b1f29}
-    .ed-field input:focus,.ed-field select:focus{outline:none;border-color:#633a5e;box-shadow:0 0 0 2px rgba(99,58,94,.2)}
+    .ed-field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:#53364B}
+    .ed-field input,.ed-field select{width:100%;border:1px solid #EBE1DB;background:#F6F2EF;border-radius:10px;padding:10px 12px;font-size:14px;color:#53364B}
+    .ed-field input:focus,.ed-field select:focus{outline:none;border-color:#53364B;box-shadow:0 0 0 2px rgba(83,54,75,.2)}
     .ed-err{background:#fde8e8;color:#9b1c1c;border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:14px}
     .ed-btns{display:flex;gap:12px;margin-top:8px}
-    .ed-simpan{background:#633a5e;color:#fff;font-weight:700;border:0;border-radius:999px;padding:12px 28px;cursor:pointer}
-    .ed-batal{background:#efe3ef;color:#633a5e;font-weight:700;border-radius:999px;padding:12px 28px;text-decoration:none}
+    .ed-simpan{background:#53364B;color:#fff;font-weight:700;border:0;border-radius:999px;padding:12px 28px;cursor:pointer}
+    .ed-batal{background:#F3EDE9;color:#53364B;font-weight:700;border-radius:999px;padding:12px 28px;text-decoration:none}
     #editor-isi{height:320px;background:#fff;font-size:16px}
-    .ql-toolbar.ql-snow{border-radius:10px 10px 0 0;background:#fdfaf6;border-color:#e5dde4}
-    .ql-container.ql-snow{border-radius:0 0 10px 10px;border-color:#e5dde4}
+    .ql-toolbar.ql-snow{border-radius:10px 10px 0 0;background:#F6F2EF;border-color:#EBE1DB}
+    .ql-container.ql-snow{border-radius:0 0 10px 10px;border-color:#EBE1DB}
 </style>
 
 <div class="ed-wrap">
@@ -26,7 +26,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('admin.edukasi.update', $materi->id) }}">
+    <form method="POST" action="{{ route('admin.edukasi.update', $materi->id) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -54,7 +54,20 @@
         </div>
 
         <div class="ed-field">
-            <label for="file_url">Tautan File / Video (opsional)</label>
+            <label for="gambar">Gambar sampul (opsional)</label>
+            @if($materi->gambar_url)
+                <img src="{{ $materi->gambar_url }}" alt="Gambar saat ini" style="max-height:180px;border-radius:12px;border:1px solid #EBE1DB;margin-bottom:10px;display:block">
+                <label style="font-weight:500;display:flex;align-items:center;gap:8px;margin-bottom:10px">
+                    <input type="checkbox" name="hapus_gambar" value="1" style="width:auto"> Hapus gambar ini
+                </label>
+            @endif
+            <input id="gambar" type="file" name="gambar" accept="image/jpeg,image/png,image/webp">
+            <p style="font-size:12px;color:#6F5A69;margin-top:6px">JPG, PNG, atau WEBP, maksimal 2 MB. Memilih gambar baru akan menggantikan yang lama.</p>
+            <img id="pratinjau-gambar" class="hidden" style="margin-top:10px;max-height:180px;border-radius:12px" alt="Pratinjau gambar">
+        </div>
+
+        <div class="ed-field">
+            <label for="file_url">Tautan lampiran atau video (opsional)</label>
             <input id="file_url" type="url" name="file_url" value="{{ old('file_url', $materi->file_url) }}" placeholder="https://...">
         </div>
 

@@ -4,13 +4,13 @@
 <div class="container-fluid px-4 py-4">
     <!-- Judul & Deskripsi -->
     <div class="mb-6">
-        <h2 class="text-2xl font-bold text-gray-800">Manajemen Akun</h2>
-        <p class="text-sm text-gray-600">Daftar akun yang terdaftar di dalam sistem Ruang Puan, dipisah menurut peran.</p>
+        <h2 class="text-2xl font-bold text-plum">Manajemen Akun</h2>
+        <p class="text-sm text-muted">Daftar akun yang terdaftar di dalam sistem Ruang Puan, dipisah menurut peran.</p>
     </div>
 
     <!-- Notifikasi Sukses -->
     @if(session('success'))
-        <div class="mb-4 p-4 bg-green-100 text-green-700 rounded-lg text-sm">
+        <div class="mb-4 p-4 bg-green-100 text-green-700 rounded-xl text-sm">
             {{ session('success') }}
         </div>
     @endif
@@ -19,22 +19,22 @@
     @php
         $tabs = ['pengguna' => 'Pengguna', 'konselor' => 'Konselor', 'admin' => 'Admin'];
     @endphp
-    <div class="mb-4 flex flex-wrap items-center gap-1 bg-white p-1 rounded-lg border border-gray-100 w-fit">
+    <div class="mb-4 flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-soft w-fit">
         @foreach($tabs as $kode => $label)
             <a href="{{ route('admin.users.index', ['peran' => $kode]) }}"
-               class="px-4 py-2 rounded-lg text-sm font-semibold transition {{ $peran === $kode ? 'bg-purple-700 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900' }}">
+               class="px-4 py-2 rounded-xl text-sm font-semibold transition {{ $peran === $kode ? 'bg-plum-dark text-white shadow-sm' : 'text-muted hover:text-plum' }}">
                 {{ $label }}
-                <span class="ml-1 text-xs {{ $peran === $kode ? 'text-purple-100' : 'text-gray-400' }}">({{ $jumlah[$kode] ?? 0 }})</span>
+                <span class="ml-1 text-xs {{ $peran === $kode ? 'text-soft' : 'text-muted' }}">({{ $jumlah[$kode] ?? 0 }})</span>
             </a>
         @endforeach
     </div>
 
     <!-- Tabel Daftar Akun -->
-    <div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+    <div class="bg-white rounded-xl border border-soft overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="bg-gray-50 border-b border-gray-100 text-gray-600 font-semibold">
+                    <tr class="bg-page border-b border-soft text-muted font-semibold">
                         <th class="p-4">No</th>
                         <th class="p-4">Nama Lengkap</th>
                         <th class="p-4">Email</th>
@@ -43,24 +43,24 @@
                         <th class="p-4 text-center">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100 text-gray-700">
+                <tbody class="divide-y divide-soft text-plum">
                     @forelse($users as $index => $user)
-                        <tr class="hover:bg-gray-50/50 transition">
+                        <tr class="hover:bg-page/50 transition">
                             <td class="p-4">{{ $users->firstItem() + $index }}</td>
-                            <td class="p-4 font-medium text-gray-900">{{ $user->nama }}</td>
-                            <td class="p-4 text-gray-600">{{ $user->email }}</td>
+                            <td class="p-4 font-medium text-plum">{{ $user->nama }}</td>
+                            <td class="p-4 text-muted">{{ $user->email }}</td>
                             <td class="p-4">
-                                <span class="px-2.5 py-1 text-xs font-semibold rounded-full
+                                <span class="px-2.5 py-1 text-xs font-semibold rounded-xl
                                     {{ $user->status === 'aktif' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
                                     {{ $user->status === 'aktif' ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                             </td>
-                            <td class="p-4 text-gray-500">{{ $user->created_at?->format('d M Y, H:i') ?? '-' }}</td>
+                            <td class="p-4 text-muted">{{ $user->created_at?->format('d M Y, H:i') ?? '-' }}</td>
                             <td class="p-4 text-center">
                                 @if($user->id === auth()->id())
-                                    <span class="text-xs text-gray-400 italic">Akun Anda</span>
+                                    <span class="text-xs text-muted italic">Akun Anda</span>
                                 @elseif($user->role === 'admin')
-                                    <span class="text-xs text-gray-400 italic">-</span>
+                                    <span class="text-xs text-muted italic">-</span>
                                 @else
                                     <form action="{{ route('admin.users.status', $user->id) }}" method="POST"
                                           onsubmit="return confirm('{{ $user->status === 'aktif' ? 'Nonaktifkan akun ini? Pengguna akan keluar dari semua perangkat.' : 'Aktifkan kembali akun ini?' }}');">
@@ -78,7 +78,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="p-6 text-center text-gray-500 italic">Belum ada akun dengan peran ini.</td>
+                            <td colspan="6" class="p-6 text-center text-muted italic">Belum ada akun dengan peran ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -86,7 +86,7 @@
         </div>
 
         <!-- Pagination -->
-        <div class="p-4 border-t border-gray-100">
+        <div class="p-4 border-t border-soft">
             {{ $users->links() }}
         </div>
     </div>

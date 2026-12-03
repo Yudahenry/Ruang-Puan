@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Ruang Puan">
+  <circle cx="24" cy="24" r="24" fill="#53364B"/>
+  <g fill="none" stroke="#F6F2EF" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13.2 35.2V22.5a10.725 10.725 0 0 1 21.45 0V35.2"/>
+    <path d="M19.6 35.2V17.7H22a5.65 5.65 0 0 1 0 11.3h-2.4"/>
+  </g>
+  <circle cx="23.7" cy="23.3" r="1.35" fill="#F6F2EF"/>
+</svg>

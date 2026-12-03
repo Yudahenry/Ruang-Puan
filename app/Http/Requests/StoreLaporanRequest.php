@@ -92,6 +92,10 @@ class StoreLaporanRequest extends FormRequest
             'lokasi_kejadian.required' => 'Lokasi kejadian wajib diisi.',
             'bukti.*.mimes' => 'Format berkas bukti harus berupa gambar (jpg, png), PDF, dokumen, atau rekaman video/audio.',
             'bukti.*.max' => 'Ukuran berkas bukti maksimal 10MB per berkas.',
+            'provinsi_kode.required_without' => 'Pilih provinsi lokasi kejadian.',
+'kota_kode.required_without' => 'Pilih kota atau kabupaten lokasi kejadian.',
+'alamat_detail.required_without' => 'Tuliskan alamat detail atau patokan lokasi kejadian.',
+'lokasi_kejadian.required_without' => 'Lokasi kejadian wajib diisi.',
         ];
     }
 }

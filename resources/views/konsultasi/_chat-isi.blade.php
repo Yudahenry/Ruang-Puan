@@ -1,37 +1,49 @@
-<section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4">
+@php
+    $inisial = collect(preg_split('/\s+/', trim($namaLawan)))->filter()->take(2)
+        ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+    $statusTeks = $aktif ? 'Sesi berlangsung' : ($berakhir ? 'Sesi selesai' : 'Belum dimulai');
+@endphp
+
+<section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
     <a href="{{ $peran === 'konselor' ? route('konselor.riwayat') : route('pengguna.riwayat-konsultasi') }}"
-       class="inline-flex items-center gap-2 text-xs font-semibold text-[#643B62] hover:text-[#3E293F] transition group">
-        <span class="transform group-hover:-translate-x-1 transition">&larr;</span>
-        <span>{{ $peran === 'konselor' ? 'Kembali ke Riwayat Sesi' : 'Kembali ke Riwayat Konsultasi' }}</span>
+       class="inline-flex items-center gap-1.5 mb-4 text-sm font-semibold text-muted hover:text-plum transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        {{ $peran === 'konselor' ? 'Riwayat sesi' : 'Riwayat konsultasi' }}
     </a>
 
-    <div class="bg-white border border-[#DCD5DD] rounded-3xl shadow-sm overflow-hidden">
+    <div class="bg-white border border-line rounded-2xl overflow-hidden flex flex-col h-[calc(100vh-14rem)] min-h-[420px]">
 
-        {{-- Header --}}
-        <div class="px-6 py-5 border-b border-[#DCD5DD] bg-[#EEE7F2]/60 flex items-center justify-between gap-3">
-            <div>
-                <h1 class="text-lg font-serif font-bold text-[#3E293F]">{{ $namaLawan }}</h1>
-                <p class="text-xs text-[#746B77] mt-0.5">
+        {{-- Header percakapan --}}
+        <div class="px-4 sm:px-5 py-3.5 border-b border-line flex items-center gap-3 shrink-0">
+            <div class="w-10 h-10 rounded-full bg-plum text-white flex items-center justify-center text-sm font-bold shrink-0" aria-hidden="true">{{ $inisial }}</div>
+            <div class="min-w-0 flex-1">
+                <h1 class="text-base font-bold text-plum truncate leading-tight">{{ $namaLawan }}</h1>
+                <p class="text-xs text-muted mt-0.5 truncate">
                     {{ $konsultasi->waktuMulai()?->translatedFormat('l, d F Y · H:i') }}
                     &ndash; {{ $konsultasi->waktuSelesai()?->format('H:i') }}
                 </p>
             </div>
-            <span id="badge-sesi"
-                  class="inline-flex px-3.5 py-1 rounded-full border text-[11px] font-semibold
-                  {{ $aktif ? 'bg-green-100 text-green-700 border-green-200' : 'bg-[#EEE7F2] text-[#3E293F] border-[#DCD5DD]' }}">
-                {{ $aktif ? 'Sesi berlangsung' : ($berakhir ? 'Sesi selesai' : 'Belum dimulai') }}
-            </span>
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="titik-sesi" class="w-2 h-2 rounded-full {{ $aktif ? 'bg-success-600' : 'bg-line-strong' }}"></span>
+                <span id="badge-sesi" class="text-xs font-semibold {{ $aktif ? 'text-success-600' : 'text-muted' }}">{{ $statusTeks }}</span>
+            </div>
         </div>
 
         {{-- Daftar pesan --}}
-        <div id="kotak-pesan" class="h-[420px] overflow-y-auto px-6 py-5 space-y-4 bg-white">
-            <p id="kosong" class="text-center text-xs text-[#746B77] font-light py-10">Belum ada pesan.</p>
+        <div id="kotak-pesan" class="flex-1 overflow-y-auto px-4 sm:px-5 py-4 bg-page flex flex-col gap-1">
+            <div id="kosong" class="m-auto text-center max-w-xs py-10">
+                <div class="mx-auto mb-3 w-10 h-10 rounded-full bg-sand text-muted flex items-center justify-center">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <p class="text-sm font-semibold text-plum">Belum ada pesan</p>
+                <p class="text-xs text-muted mt-1">Percakapan akan muncul di sini saat sesi berlangsung.</p>
+            </div>
         </div>
 
-        {{-- Form kirim --}}
-        <div class="border-t border-[#DCD5DD] p-4 sm:p-5 bg-[#FCFAF8]">
-            <p id="info-nonaktif" class="text-xs text-[#746B77] text-center mb-3 {{ $aktif ? 'hidden' : '' }}">
+        {{-- Kolom tulis pesan --}}
+        <div class="border-t border-line px-3 sm:px-4 py-3 bg-white shrink-0">
+            <p id="info-nonaktif" class="text-xs text-muted text-center mb-2 {{ $aktif ? 'hidden' : '' }}">
                 @if ($berakhir)
                     Sesi telah berakhir. Percakapan hanya dapat dibaca.
                 @else
@@ -39,20 +51,22 @@
                 @endif
             </p>
 
-            <form id="form-chat" class="flex items-end gap-3">
+            <form id="form-chat" class="flex items-end gap-2">
                 <textarea id="isi" rows="1" maxlength="1000"
-                          placeholder="Tulis pesan..."
+                          placeholder="Tulis pesan"
+                          aria-label="Tulis pesan"
                           {{ $aktif ? '' : 'disabled' }}
-                          class="flex-1 resize-none bg-white border border-[#DCD5DD] rounded-2xl px-4 py-3 text-xs sm:text-sm text-[#3E293F] placeholder-[#746B77]/50 focus:outline-none focus:ring-1 focus:ring-[#643B62] focus:border-[#643B62] disabled:bg-[#EEE7F2]/50 disabled:cursor-not-allowed shadow-inner transition"></textarea>
+                          class="flex-1 resize-none max-h-32 bg-page border border-line rounded-2xl px-4 py-2.5 text-sm text-plum placeholder-muted/60 focus:outline-none focus:border-mauve focus:ring-1 focus:ring-mauve disabled:bg-soft disabled:cursor-not-allowed"></textarea>
                 <button id="tombol-kirim" type="submit" {{ $aktif ? '' : 'disabled' }}
-                        class="px-6 py-3 bg-[#643B62] hover:bg-[#3E293F] text-white rounded-2xl text-xs font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]">
-                    Kirim
+                        aria-label="Kirim pesan"
+                        class="w-10 h-10 shrink-0 flex items-center justify-center bg-plum hover:bg-plum-dark text-white rounded-2xl transition disabled:opacity-40 disabled:cursor-not-allowed">
+                    <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
                 </button>
             </form>
         </div>
     </div>
 
-    <p class="text-[11px] text-[#746B77] font-light text-center">
+    <p class="mt-3 text-xs text-muted text-center">
         Konsultasi di Ruang Puan adalah pendampingan awal, bukan pengganti layanan medis profesional.
     </p>
 </section>
@@ -74,29 +88,39 @@
     let terakhir = 0;
     let aktif = @json($aktif);
 
+    let pengirimTerakhir = null;
+
     function tambahPesan(p) {
         if (kosong) kosong.remove();
 
+        const kunci = (p.mine ? 'saya' : 'lawan') + ':' + (p.nama || '');
+        const awalKelompok = kunci !== pengirimTerakhir;
+        pengirimTerakhir = kunci;
+
         const baris = document.createElement('div');
-        baris.className = 'flex ' + (p.mine ? 'justify-end' : 'justify-start');
+        baris.className = 'flex ' + (p.mine ? 'justify-end' : 'justify-start') + (awalKelompok ? ' mt-3 first:mt-0' : '');
 
         const gelembung = document.createElement('div');
-        gelembung.className = 'max-w-[75%] rounded-2xl px-4 py-3 shadow-2xs ' +
-            (p.mine ? 'bg-[#643B62] text-white rounded-br-xs' : 'bg-[#EEE7F2] text-[#3E293F] rounded-bl-xs');
+        gelembung.className = 'max-w-[80%] sm:max-w-[70%] rounded-2xl px-3.5 py-2 ' +
+            (p.mine ? 'bg-plum text-white ' + (awalKelompok ? 'rounded-tr-sm' : '')
+                    : 'bg-sand text-plum ' + (awalKelompok ? 'rounded-tl-sm' : ''));
 
-        const nama = document.createElement('p');
-        nama.className = 'text-[10px] font-semibold mb-1 ' + (p.mine ? 'text-white/80' : 'text-[#643B62]');
-        nama.textContent = p.nama;
+        if (!p.mine && awalKelompok) {
+            const nama = document.createElement('p');
+            nama.className = 'text-xs font-bold mb-0.5 text-mauve-dark';
+            nama.textContent = p.nama;
+            gelembung.appendChild(nama);
+        }
 
         const teks = document.createElement('p');
-        teks.className = 'text-xs sm:text-sm whitespace-pre-wrap break-words leading-relaxed';
+        teks.className = 'text-sm whitespace-pre-wrap break-words leading-relaxed';
         teks.textContent = p.isi; // textContent: aman dari XSS
 
         const waktu = document.createElement('p');
-        waktu.className = 'text-[10px] mt-1.5 text-right ' + (p.mine ? 'text-white/70' : 'text-[#746B77]');
+        waktu.className = 'text-[11px] mt-0.5 text-right ' + (p.mine ? 'text-white/70' : 'text-muted');
         waktu.textContent = p.waktu;
 
-        gelembung.append(nama, teks, waktu);
+        gelembung.append(teks, waktu);
         baris.appendChild(gelembung);
         kotak.appendChild(baris);
     }
@@ -106,13 +130,16 @@
         isi.disabled = !nilai;
         tombol.disabled = !nilai;
         info.classList.toggle('hidden', nilai);
+        const titik = document.getElementById('titik-sesi');
         if (!nilai) {
             info.textContent = 'Sesi telah berakhir. Percakapan hanya dapat dibaca.';
             badge.textContent = 'Sesi selesai';
-            badge.className = 'inline-flex px-3.5 py-1 rounded-full border text-[11px] font-semibold bg-[#EEE7F2] text-[#3E293F] border-[#DCD5DD]';
+            badge.className = 'text-xs font-semibold text-muted';
+            if (titik) titik.className = 'w-2 h-2 rounded-full bg-line-strong';
         } else {
             badge.textContent = 'Sesi berlangsung';
-            badge.className = 'inline-flex px-3.5 py-1 rounded-full border text-[11px] font-semibold bg-green-100 text-green-700 border-green-200';
+            badge.className = 'text-xs font-semibold text-success-600';
+            if (titik) titik.className = 'w-2 h-2 rounded-full bg-success-600';
         }
     }
 
@@ -150,6 +177,7 @@
             });
             if (res.ok) {
                 isi.value = '';
+                sesuaikanTinggi();
                 await ambilPesan();
                 kotak.scrollTop = kotak.scrollHeight;
             } else if (res.status === 403) {
@@ -160,6 +188,13 @@
             isi.focus();
         }
     });
+
+    // kolom tulis ikut membesar sesuai isi
+    function sesuaikanTinggi() {
+        isi.style.height = 'auto';
+        isi.style.height = Math.min(isi.scrollHeight, 128) + 'px';
+    }
+    isi.addEventListener('input', sesuaikanTinggi);
 
     // Enter = kirim, Shift+Enter = baris baru
     isi.addEventListener('keydown', function (e) {
