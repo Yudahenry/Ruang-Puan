@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
 @section('admin-content')
-<div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-cream-200 p-8 my-6">
+<div class="max-w-3xl mx-auto bg-white rounded-2xl border border-line p-8 my-6">
     <div class="mb-6">
-        <h1 class="text-2xl font-bold text-berry-900">Tambah Lembaga Bantuan Baru</h1>
-        <p class="text-sm text-ink-600 mt-1">Daftarkan hotline, UPTD PPA, LBH, atau rumah aman ke direktori layanan.</p>
+        <h1 class="text-2xl font-bold text-plum">Tambah Lembaga Bantuan Baru</h1>
+        <p class="text-sm text-muted mt-1">Daftarkan hotline, UPTD PPA, LBH, atau rumah aman ke direktori layanan.</p>
     </div>
 
     @if($errors->any())
@@ -21,16 +21,16 @@
         @csrf
 
         <div>
-            <label for="nama" class="block text-sm font-medium text-ink-900 mb-1">Nama Lembaga</label>
+            <label for="nama" class="block text-sm font-medium text-plum mb-1">Nama Lembaga</label>
             <input id="nama" type="text" name="nama" value="{{ old('nama') }}" required placeholder="Contoh: LBH APIK Jakarta"
-                class="w-full rounded-lg border-cream-200 bg-cream-50 focus:border-berry-500 focus:ring-berry-500 px-3 py-2 text-ink-900 border text-sm">
+                class="w-full rounded-xl border-line bg-page focus:border-mauve focus:ring-mauve px-3 py-2 text-plum border text-sm">
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-                <label for="jenis_layanan" class="block text-sm font-medium text-ink-900 mb-1">Jenis Layanan</label>
+                <label for="jenis_layanan" class="block text-sm font-medium text-plum mb-1">Jenis Layanan</label>
                 <select id="jenis_layanan" name="jenis_layanan" required
-                    class="w-full rounded-lg border-cream-200 bg-cream-50 focus:border-berry-500 focus:ring-berry-500 px-3 py-2 text-ink-900 border text-sm">
+                    class="w-full rounded-xl border-line bg-page focus:border-mauve focus:ring-mauve px-3 py-2 text-plum border text-sm">
                     <option value="hotline" @selected(old('jenis_layanan') == 'hotline')>Hotline</option>
                     <option value="uptd_ppa" @selected(old('jenis_layanan') == 'uptd_ppa')>UPTD PPA</option>
                     <option value="lbh" @selected(old('jenis_layanan') == 'lbh')>LBH (Lembaga Bantuan Hukum)</option>
@@ -39,27 +39,27 @@
                 </select>
             </div>
             <div>
-                <label for="wilayah" class="block text-sm font-medium text-ink-900 mb-1">Wilayah Operasional</label>
+                <label for="wilayah" class="block text-sm font-medium text-plum mb-1">Wilayah Operasional</label>
                 <input id="wilayah" type="text" name="wilayah" value="{{ old('wilayah') }}" required placeholder="Contoh: DKI Jakarta / Nasional"
-                    class="w-full rounded-lg border-cream-200 bg-cream-50 focus:border-berry-500 focus:ring-berry-500 px-3 py-2 text-ink-900 border text-sm">
+                    class="w-full rounded-xl border-line bg-page focus:border-mauve focus:ring-mauve px-3 py-2 text-plum border text-sm">
             </div>
         </div>
 
         <div>
-            <label for="kontak" class="block text-sm font-medium text-ink-900 mb-1">Nomor Kontak / Telepon</label>
+            <label for="kontak" class="block text-sm font-medium text-plum mb-1">Nomor Kontak / Telepon</label>
             <input id="kontak" type="text" name="kontak" value="{{ old('kontak') }}" placeholder="Contoh: 021-87793395 / 129"
-                class="w-full rounded-lg border-cream-200 bg-cream-50 focus:border-berry-500 focus:ring-berry-500 px-3 py-2 text-ink-900 border text-sm">
+                class="w-full rounded-xl border-line bg-page focus:border-mauve focus:ring-mauve px-3 py-2 text-plum border text-sm">
         </div>
 
         <div>
-            <label for="alamat" class="block text-sm font-medium text-ink-900 mb-1">Alamat Lengkap</label>
+            <label for="alamat" class="block text-sm font-medium text-plum mb-1">Alamat Lengkap</label>
             <textarea id="alamat" name="alamat" rows="3" placeholder="Alamat kantor atau lokasi lembaga..."
-                class="w-full rounded-lg border-cream-200 bg-cream-50 focus:border-berry-500 focus:ring-berry-500 px-3 py-2 text-ink-900 border text-sm">{{ old('alamat') }}</textarea>
+                class="w-full rounded-xl border-line bg-page focus:border-mauve focus:ring-mauve px-3 py-2 text-plum border text-sm">{{ old('alamat') }}</textarea>
         </div>
 
-        <div class="flex items-center justify-end space-x-4 pt-4 border-t border-cream-200">
-            <a href="{{ route('admin.direktori.index') }}" class="px-4 py-2 text-sm text-ink-600 hover:text-berry-700 font-medium">Batal</a>
-            <button type="submit" class="px-6 py-2.5 bg-berry-700 hover:bg-berry-900 text-white font-medium rounded-lg text-sm shadow-sm transition">
+        <div class="flex items-center justify-end space-x-4 pt-4 border-t border-line">
+            <a href="{{ route('admin.direktori.index') }}" class="px-4 py-2 text-sm text-muted hover:text-mauve-dark font-medium">Batal</a>
+            <button type="submit" class="px-6 py-2.5 bg-plum-dark hover:bg-plum text-white font-medium rounded-full text-sm transition">
                 Simpan Lembaga
             </button>
         </div>

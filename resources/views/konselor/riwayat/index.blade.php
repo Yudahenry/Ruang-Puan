@@ -6,19 +6,18 @@
     {{-- 1. HEADER & TOMBOL KEMBALI --}}
     <div class="space-y-3">
         <a href="{{ route('konselor.dashboard') }}" 
-           class="inline-flex items-center gap-2 text-xs font-semibold text-[#643B62] hover:text-[#3E293F] transition group">
-            <span class="transform group-hover:-translate-x-1 transition">&larr;</span>
+           class="inline-flex items-center gap-2 text-xs font-semibold text-mauve-dark hover:text-plum transition group">
             <span>Kembali ke Beranda Dashboard</span>
         </a>
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <h1 class="text-2xl sm:text-3xl font-serif font-bold text-[#3E293F]">Riwayat Sesi Konsultasi</h1>
-                <p class="text-xs sm:text-sm text-[#746B77] mt-1">Daftar seluruh sesi konsultasi yang terjadwal, sedang berlangsung, maupun telah selesai.</p>
+                <h1 class="text-2xl sm:text-3xl font-serif font-bold text-plum">Riwayat Sesi Konsultasi</h1>
+                <p class="text-xs sm:text-sm text-muted mt-1">Daftar seluruh sesi konsultasi yang terjadwal, sedang berlangsung, maupun telah selesai.</p>
             </div>
             <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#EEE7F2] text-[#643B62] border border-[#DCD5DD]">
-                    🛡️ Privasi Klien Terlindungi (Alias)
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-soft text-mauve-dark border border-line">
+                    <svg class="inline-block w-[1.15em] h-[1.15em] align-[-0.2em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg> Privasi Klien Terlindungi (Alias)
                 </span>
             </div>
         </div>
@@ -27,52 +26,52 @@
     {{-- 2. 4 KARTU RINGKASAN --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {{-- Card 1: Total Sesi --}}
-        <div class="bg-white rounded-3xl p-6 border border-[#DCD5DD] shadow-sm flex items-center justify-between">
+        <div class="bg-white rounded-2xl p-6 border border-line flex items-center justify-between">
             <div>
-                <span class="text-3xl font-serif font-bold text-[#3E293F]">{{ $ringkasan['total'] }}</span>
-                <p class="text-xs text-[#746B77] mt-1">Total sesi</p>
+                <span class="text-3xl font-serif font-bold text-plum">{{ $ringkasan['total'] }}</span>
+                <p class="text-xs text-muted mt-1">Total sesi</p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-[#EEE7F2] text-[#643B62] flex items-center justify-center font-bold text-xl shadow-inner">
-                📋
+            <div class="w-12 h-12 rounded-2xl bg-soft text-mauve-dark flex items-center justify-center font-bold text-xl">
+                <svg class="inline-block w-[1.15em] h-[1.15em] align-[-0.2em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
             </div>
         </div>
 
         {{-- Card 2: Akan Datang --}}
-        <div class="bg-white rounded-3xl p-6 border border-[#DCD5DD] shadow-sm flex items-center justify-between">
+        <div class="bg-white rounded-2xl p-6 border border-line flex items-center justify-between">
             <div>
-                <span class="text-3xl font-serif font-bold text-[#3E293F]">{{ $ringkasan['akan_datang'] }}</span>
-                <p class="text-xs text-[#746B77] mt-1">Sesi akan datang</p>
+                <span class="text-3xl font-serif font-bold text-plum">{{ $ringkasan['akan_datang'] }}</span>
+                <p class="text-xs text-muted mt-1">Sesi akan datang</p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-[#EEE7F2] text-[#643B62] flex items-center justify-center font-bold text-xl shadow-inner">
-                📅
+            <div class="w-12 h-12 rounded-2xl bg-soft text-mauve-dark flex items-center justify-center font-bold text-xl">
+                <svg class="inline-block w-[1.15em] h-[1.15em] align-[-0.2em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             </div>
         </div>
 
         {{-- Card 3: Selesai --}}
-        <div class="bg-white rounded-3xl p-6 border border-[#DCD5DD] shadow-sm flex items-center justify-between">
+        <div class="bg-white rounded-2xl p-6 border border-line flex items-center justify-between">
             <div>
-                <span class="text-3xl font-serif font-bold text-[#3E293F]">{{ $ringkasan['selesai'] }}</span>
-                <p class="text-xs text-[#746B77] mt-1">Sesi selesai</p>
+                <span class="text-3xl font-serif font-bold text-plum">{{ $ringkasan['selesai'] }}</span>
+                <p class="text-xs text-muted mt-1">Sesi selesai</p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-[#EEE7F2] text-[#643B62] flex items-center justify-center font-bold text-xl shadow-inner">
-                ✓
+            <div class="w-12 h-12 rounded-2xl bg-soft text-mauve-dark flex items-center justify-center font-bold text-xl">
+                <svg class="inline-block w-[1.15em] h-[1.15em] align-[-0.2em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
             </div>
         </div>
 
         {{-- Card 4: Total Pesan --}}
-        <div class="bg-white rounded-3xl p-6 border border-[#DCD5DD] shadow-sm flex items-center justify-between">
+        <div class="bg-white rounded-2xl p-6 border border-line flex items-center justify-between">
             <div>
-                <span class="text-3xl font-serif font-bold text-[#3E293F]">{{ $ringkasan['total_pesan'] }}</span>
-                <p class="text-xs text-[#746B77] mt-1">Total pesan terkirim</p>
+                <span class="text-3xl font-serif font-bold text-plum">{{ $ringkasan['total_pesan'] }}</span>
+                <p class="text-xs text-muted mt-1">Total pesan terkirim</p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-[#EEE7F2] text-[#643B62] flex items-center justify-center font-bold text-xl shadow-inner">
-                💬
+            <div class="w-12 h-12 rounded-2xl bg-soft text-mauve-dark flex items-center justify-center font-bold text-xl">
+                <svg class="inline-block w-[1.15em] h-[1.15em] align-[-0.2em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             </div>
         </div>
     </div>
 
     {{-- 3. FILTER STATUS & PENCARIAN ALIAS --}}
-    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-[#DCD5DD] shadow-sm">
+    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-line">
         <form method="GET" action="{{ route('konselor.riwayat') }}" class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             
             {{-- Search Bar --}}
@@ -81,8 +80,8 @@
                        name="q" 
                        value="{{ $q }}" 
                        placeholder="Cari berdasarkan alias klien..."
-                       class="w-full pl-10 pr-4 py-2.5 bg-[#FCFAF8] border border-[#DCD5DD] rounded-2xl text-xs text-[#3E293F] placeholder-[#746B77] focus:outline-none focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] transition">
-                <div class="absolute left-3.5 top-3 text-[#746B77] pointer-events-none">
+                       class="w-full pl-10 pr-4 py-2.5 bg-page border border-line rounded-2xl text-xs text-plum placeholder-muted focus:outline-none focus:border-mauve focus:ring-1 focus:ring-mauve transition">
+                <div class="absolute left-3.5 top-3 text-muted pointer-events-none">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
@@ -104,7 +103,7 @@
                     <button type="submit" 
                             name="status" 
                             value="{{ $val }}"
-                            class="px-3.5 py-2 rounded-full text-xs font-semibold transition {{ ($status === $val || ($val === '' && !$status)) ? 'bg-[#643B62] text-white shadow-xs' : 'bg-[#EEE7F2]/70 text-[#746B77] hover:text-[#3E293F] hover:bg-[#EEE7F2]' }}">
+                            class="px-3.5 py-2 rounded-full text-xs font-semibold transition {{ ($status === $val || ($val === '' && !$status)) ? 'bg-plum text-white shadow-xs' : 'bg-soft/70 text-muted hover:text-plum hover:bg-soft' }}">
                         {{ $label }}
                     </button>
                 @endforeach
@@ -122,13 +121,13 @@
 
     {{-- 4. DAFTAR KARTU SESI KONSULTASI --}}
     @if($konsultasis->isEmpty())
-        <div class="bg-white rounded-3xl p-12 text-center border border-[#DCD5DD] shadow-sm space-y-4">
-            <div class="w-16 h-16 rounded-3xl bg-[#EEE7F2] text-[#643B62] flex items-center justify-center mx-auto text-2xl shadow-inner">
-                📭
+        <div class="bg-white rounded-2xl p-12 text-center border border-line space-y-4">
+            <div class="w-16 h-16 rounded-2xl bg-soft text-mauve-dark flex items-center justify-center mx-auto text-2xl">
+                <svg class="inline-block w-[1.15em] h-[1.15em] align-[-0.2em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
             </div>
             <div class="max-w-md mx-auto">
-                <h3 class="text-base font-serif font-bold text-[#3E293F]">Tidak Ada Sesi Konsultasi</h3>
-                <p class="text-xs text-[#746B77] mt-1">
+                <h3 class="text-base font-serif font-bold text-plum">Tidak Ada Sesi Konsultasi</h3>
+                <p class="text-xs text-muted mt-1">
                     @if($q || $status)
                         Tidak ditemukan sesi yang sesuai dengan filter atau kata kunci pencarian Anda.
                     @else
@@ -138,7 +137,7 @@
             </div>
             @if($q || $status)
                 <div>
-                    <a href="{{ route('konselor.riwayat') }}" class="inline-flex items-center px-4 py-2 bg-[#643B62] text-white rounded-xl text-xs font-semibold hover:bg-[#3E293F] transition">
+                    <a href="{{ route('konselor.riwayat') }}" class="inline-flex items-center px-4 py-2 bg-plum text-white rounded-full text-xs font-semibold hover:bg-plum-dark transition">
                         Lihat Semua Sesi
                     </a>
                 </div>
@@ -156,22 +155,22 @@
                     $isConfirmed = $sesi->pemesanan?->status === 'terkonfirmasi';
                 @endphp
 
-                <div class="bg-white rounded-3xl p-6 border border-[#DCD5DD] shadow-sm hover:border-[#643B62]/40 transition space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#DCD5DD]/50">
+                <div class="bg-white rounded-2xl p-6 border border-line hover:border-mauve/40 transition space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line/50">
                         {{-- Klien & Avatar --}}
                         <div class="flex items-start sm:items-center space-x-3.5">
-                            <div class="w-12 h-12 rounded-2xl bg-[#EEE7F2] text-[#643B62] flex items-center justify-center font-bold text-base shadow-inner flex-shrink-0">
+                            <div class="w-12 h-12 rounded-2xl bg-soft text-mauve-dark flex items-center justify-center font-bold text-base flex-shrink-0">
                                 {{ strtoupper(substr($clientAlias, 0, 1)) }}
                             </div>
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <h3 class="text-base font-serif font-bold text-[#3E293F]">{{ $clientAlias }}</h3>
-                                    <span class="text-[10px] text-[#746B77] bg-[#FCFAF8] px-2 py-0.5 rounded-md border border-[#DCD5DD]">
+                                    <h3 class="text-base font-serif font-bold text-plum">{{ $clientAlias }}</h3>
+                                    <span class="text-[11px] text-muted bg-page px-2 py-0.5 rounded-md border border-line">
                                         ID Sesi #{{ $sesi->id }}
                                     </span>
                                 </div>
-                                <p class="text-xs text-[#746B77] mt-0.5">
-                                    💬 Konsultasi Chat · {{ $sesi->pesans_count }} pesan percakapan
+                                <p class="text-xs text-muted mt-0.5">
+                                    <svg class="inline-block w-[1.15em] h-[1.15em] align-[-0.2em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Konsultasi Chat · {{ $sesi->pesans_count }} pesan percakapan
                                 </p>
                             </div>
                         </div>
@@ -180,31 +179,31 @@
                         <div class="flex items-center flex-wrap gap-2">
                             {{-- Status Efektif Badge --}}
                             @if($statusEfektif === 'berlangsung')
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300 animate-pulse">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300 animate-pulse">
                                     <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                                     Sedang Berlangsung
                                 </span>
                             @elseif($statusEfektif === 'selesai')
-                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200">
-                                    ✓ Selesai
+                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-semibold bg-soft text-plum border border-line">
+                                    <svg class="inline-block w-[1.15em] h-[1.15em] align-[-0.2em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Selesai
                                 </span>
                             @elseif($statusEfektif === 'batal')
-                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                                    ✕ Dibatalkan
+                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                    <svg class="inline-block w-[1.15em] h-[1.15em] align-[-0.2em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg> Dibatalkan
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
-                                    ⏰ Terjadwal
+                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-semibold bg-soft text-mauve-dark border border-line">
+                                    <svg class="inline-block w-[1.15em] h-[1.15em] align-[-0.2em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Terjadwal
                                 </span>
                             @endif
 
                             {{-- Status Pembayaran Badge (Tanpa nominal pembayaran!) --}}
                             @if($isConfirmed || $sesi->pemesanan?->status_pembayaran === 'lunas')
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span class="inline-flex items-center px-3 py-1 rounded-xl text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     Pembayaran Terkonfirmasi
                                 </span>
                             @else
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                <span class="inline-flex items-center px-3 py-1 rounded-xl text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                                     {{ ucfirst(str_replace('_', ' ', $sesi->pemesanan?->status ?? 'Menunggu')) }}
                                 </span>
                             @endif
@@ -213,8 +212,8 @@
 
                     {{-- Informasi Waktu & Tombol Aksi --}}
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
-                        <div class="flex items-center space-x-2 text-xs text-[#746B77]">
-                            <svg class="w-4 h-4 text-[#643B62]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="flex items-center space-x-2 text-xs text-muted">
+                            <svg class="w-4 h-4 text-mauve-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                             <span>
@@ -227,23 +226,22 @@
                         <div>
                             @if($statusEfektif === 'berlangsung' && $isConfirmed)
                                 <a href="{{ route('konsultasi.chat', $sesi->id) }}" 
-                                   class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#643B62] hover:bg-[#3E293F] text-white rounded-2xl text-xs font-semibold shadow-xs transition">
+                                   class="inline-flex items-center gap-2 px-5 py-2.5 bg-plum hover:bg-plum-dark text-white rounded-2xl text-xs font-semibold transition">
                                     <span>Masuk Chat</span>
-                                    <span>&rarr;</span>
-                                </a>
+                                    </a>
                             @elseif($statusEfektif === 'selesai')
                                 <a href="{{ route('konsultasi.chat', $sesi->id) }}" 
-                                   class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#FCFAF8] hover:bg-[#EEE7F2] text-[#3E293F] border border-[#DCD5DD] rounded-2xl text-xs font-semibold transition">
+                                   class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-page hover:bg-soft text-plum border border-line rounded-2xl text-xs font-semibold transition">
                                     <span>Lihat Percakapan</span>
                                 </a>
                             @elseif($statusEfektif === 'terjadwal')
                                 <a href="{{ route('konsultasi.chat', $sesi->id) }}" 
-                                   class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#EEE7F2] hover:bg-[#DCD5DD] text-[#746B77] hover:text-[#3E293F] border border-[#DCD5DD] rounded-2xl text-xs font-semibold transition">
+                                   class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-soft hover:bg-line text-muted hover:text-plum border border-line rounded-2xl text-xs font-semibold transition">
                                     <span>Belum dimulai</span>
                                 </a>
                             @else
                                 <a href="{{ route('konsultasi.chat', $sesi->id) }}" 
-                                   class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#FCFAF8] hover:bg-[#EEE7F2] text-[#746B77] border border-[#DCD5DD] rounded-2xl text-xs font-semibold transition">
+                                   class="inline-flex items-center gap-1.5 px-5 py-2.5 bg-page hover:bg-soft text-muted border border-line rounded-2xl text-xs font-semibold transition">
                                     <span>Detail Sesi</span>
                                 </a>
                             @endif

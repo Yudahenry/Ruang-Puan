@@ -1,20 +1,20 @@
 <div class="space-y-6" x-data="{ kategori: '{{ old('jenis_kasus', '') }}' }">
     {{-- Section Header --}}
     <div class="flex items-start gap-3.5">
-        <div class="w-7 h-7 rounded-full bg-[#EEE7F2] text-[#643B62] text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5 shadow-inner">
+        <div class="w-7 h-7 rounded-full bg-soft text-mauve-dark text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
             02
         </div>
         <div>
-            <h2 class="text-lg font-serif font-bold text-[#3E293F] tracking-tight">Ceritakan kejadian yang kamu alami</h2>
-            <p class="text-xs text-[#746B77] mt-0.5">Tuliskan sesuai yang kamu ingat. Tidak harus dengan bahasa formal.</p>
+            <h2 class="text-lg font-serif font-bold text-plum tracking-tight">Ceritakan kejadian yang kamu alami</h2>
+            <p class="text-xs text-muted mt-0.5">Tuliskan sesuai yang kamu ingat. Tidak harus dengan bahasa formal.</p>
         </div>
     </div>
 
     {{-- Kategori Kasus --}}
     <div class="space-y-2">
         <div>
-            <label class="block text-xs font-bold text-[#3E293F] uppercase tracking-wider">Kategori kasus</label>
-            <p class="text-xs text-[#746B77] mt-0.5">Pilih kategori yang paling sesuai.</p>
+            <label class="block text-xs font-bold text-plum tracking-wide">Kategori kasus</label>
+            <p class="text-xs text-muted mt-0.5">Pilih kategori yang paling sesuai.</p>
         </div>
 
         <div class="flex flex-wrap gap-2.5 pt-1">
@@ -31,17 +31,17 @@
             @foreach($kategoriList as $key => $label)
                 <label 
                     @click="kategori = '{{ $key }}'"
-                    :class="kategori === '{{ $key }}' ? 'border-[#643B62] ring-1 ring-[#643B62] bg-[#EEE7F2]/40 text-[#3E293F] font-semibold' : 'border-[#DCD5DD] bg-[#FCFAF8] text-[#746B77] hover:border-[#746B77]/50 hover:bg-white'"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs cursor-pointer transition-all duration-150 shadow-2xs">
+                    :class="kategori === '{{ $key }}' ? 'border-mauve ring-1 ring-mauve bg-soft/40 text-plum font-semibold' : 'border-line bg-page text-muted hover:border-muted/50 hover:bg-white'"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs cursor-pointer transition-all duration-150">
                     <input type="radio" name="jenis_kasus" value="{{ $key }}" x-model="kategori" class="sr-only">
                     <div class="flex-shrink-0">
                         <template x-if="kategori === '{{ $key }}'">
-                            <div class="w-3.5 h-3.5 rounded-full border-2 border-[#643B62] flex items-center justify-center">
-                                <div class="w-1.5 h-1.5 rounded-full bg-[#643B62]"></div>
+                            <div class="w-3.5 h-3.5 rounded-full border-2 border-mauve flex items-center justify-center">
+                                <div class="w-1.5 h-1.5 rounded-full bg-plum"></div>
                             </div>
                         </template>
                         <template x-if="kategori !== '{{ $key }}'">
-                            <div class="w-3.5 h-3.5 rounded-full border border-[#DCD5DD]"></div>
+                            <div class="w-3.5 h-3.5 rounded-full border border-line"></div>
                         </template>
                     </div>
                     <span>{{ $label }}</span>
@@ -56,16 +56,16 @@
 
     {{-- Kronologi Kejadian --}}
     <div class="space-y-1.5">
-        <label for="kronologi" class="block text-xs font-bold text-[#3E293F] uppercase tracking-wider">Kronologi kejadian</label>
+        <label for="kronologi" class="block text-xs font-bold text-plum tracking-wide">Kronologi kejadian</label>
         <textarea 
             id="kronologi" 
             name="kronologi" 
             rows="6" 
             required
             placeholder="Mulai dari apa yang terjadi, siapa yang terlibat, dan bagaimana urutan kejadiannya. Ceritakan sejauh yang kamu nyaman bagikan..."
-            class="w-full rounded-2xl border @error('kronologi') border-rose-600 ring-1 ring-rose-600 @else border-[#DCD5DD] @enderror bg-[#FCFAF8] p-4 text-sm text-[#3E293F] placeholder-[#746B77]/50 focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] transition focus:outline-none resize-y leading-relaxed shadow-inner">{{ old('kronologi') }}</textarea>
+            class="w-full rounded-2xl border @error('kronologi') border-rose-600 ring-1 ring-rose-600 @else border-line @enderror bg-page p-4 text-sm text-plum placeholder-muted/50 focus:border-mauve focus:ring-1 focus:ring-mauve transition focus:outline-none resize-y leading-relaxed">{{ old('kronologi') }}</textarea>
         
-        <p class="text-xs text-[#746B77]">Kamu boleh berhenti sejenak saat menulis.</p>
+        <p class="text-xs text-muted">Kamu boleh berhenti sejenak saat menulis.</p>
         
         @error('kronologi')
             <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -76,7 +76,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {{-- Tanggal Kejadian --}}
         <div class="space-y-1.5">
-            <label for="tanggal_kejadian" class="block text-xs font-bold text-[#3E293F] uppercase tracking-wider">Tanggal kejadian</label>
+            <label for="tanggal_kejadian" class="block text-xs font-bold text-plum tracking-wide">Tanggal kejadian</label>
             <div class="relative">
                 <input 
                     id="tanggal_kejadian" 
@@ -86,8 +86,8 @@
                     required
                     placeholder="Pilih tanggal"
                     onclick="this.showPicker && this.showPicker()"
-                    class="w-full rounded-2xl border @error('tanggal_kejadian') border-rose-600 ring-1 ring-rose-600 @else border-[#DCD5DD] @enderror bg-[#FCFAF8] px-4 py-3 pr-10 text-xs sm:text-sm text-[#3E293F] placeholder-[#746B77]/50 focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] transition focus:outline-none cursor-pointer shadow-inner">
-                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#746B77]">
+                    class="w-full rounded-2xl border @error('tanggal_kejadian') border-rose-600 ring-1 ring-rose-600 @else border-line @enderror bg-page px-4 py-3 pr-10 text-xs sm:text-sm text-plum placeholder-muted/50 focus:border-mauve focus:ring-1 focus:ring-mauve transition focus:outline-none cursor-pointer">
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-muted">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
@@ -100,7 +100,7 @@
 
         {{-- Waktu Kejadian --}}
         <div class="space-y-1.5">
-            <label for="waktu_kejadian" class="block text-xs font-bold text-[#3E293F] uppercase tracking-wider">Waktu kejadian</label>
+            <label for="waktu_kejadian" class="block text-xs font-bold text-plum tracking-wide">Waktu kejadian</label>
             <div class="relative">
                 <input 
                     id="waktu_kejadian" 
@@ -108,8 +108,8 @@
                     name="waktu_kejadian" 
                     value="{{ old('waktu_kejadian') }}"
                     placeholder="Contoh: sekitar pukul 14.00"
-                    class="w-full rounded-2xl border @error('waktu_kejadian') border-rose-600 ring-1 ring-rose-600 @else border-[#DCD5DD] @enderror bg-[#FCFAF8] px-4 py-3 pr-10 text-xs sm:text-sm text-[#3E293F] placeholder-[#746B77]/50 focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] transition focus:outline-none shadow-inner">
-                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#746B77]">
+                    class="w-full rounded-2xl border @error('waktu_kejadian') border-rose-600 ring-1 ring-rose-600 @else border-line @enderror bg-page px-4 py-3 pr-10 text-xs sm:text-sm text-plum placeholder-muted/50 focus:border-mauve focus:ring-1 focus:ring-mauve transition focus:outline-none">
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-muted">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -122,7 +122,7 @@
     </div>
 
     {{-- Lokasi Kejadian Terstruktur (Dropdown Berantai Provinsi -> Kota -> Kecamatan + Alamat Detail) --}}
-    <div class="space-y-4 pt-2 border-t border-[#DCD5DD]/50"
+    <div class="space-y-4 pt-2 border-t border-line/50"
          x-data="{
              provinsis: [],
              kotas: [],
@@ -206,16 +206,16 @@
          }">
 
         <div>
-            <label class="block text-xs font-bold text-[#3E293F] uppercase tracking-wider">
+            <label class="block text-xs font-bold text-plum tracking-wide">
                 Lokasi Kejadian Terstruktur <span class="text-rose-500">*</span>
             </label>
-            <p class="text-xs text-[#746B77] mt-0.5">Informasi wilayah digunakan sistem untuk merekomendasikan instansi rujukan terdekat.</p>
+            <p class="text-xs text-muted mt-0.5">Informasi wilayah digunakan sistem untuk merekomendasikan instansi rujukan terdekat.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             {{-- Dropdown Provinsi --}}
             <div class="space-y-1">
-                <label for="provinsi_kode" class="block text-[11px] font-bold text-[#746B77]">Provinsi <span class="text-rose-500">*</span></label>
+                <label for="provinsi_kode" class="block text-[11px] font-bold text-muted">Provinsi <span class="text-rose-500">*</span></label>
                 <div class="relative">
                     <select 
                         id="provinsi_kode" 
@@ -223,7 +223,7 @@
                         required
                         x-model="selectedProvinsi" 
                         @change="onProvinsiChange()"
-                        class="w-full rounded-2xl border @error('provinsi_kode') border-rose-600 ring-1 ring-rose-600 @else border-[#DCD5DD] @enderror bg-[#FCFAF8] px-3.5 py-3 text-xs sm:text-sm text-[#3E293F] focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] transition focus:outline-none shadow-inner cursor-pointer">
+                        class="w-full rounded-2xl border @error('provinsi_kode') border-rose-600 ring-1 ring-rose-600 @else border-line @enderror bg-page px-3.5 py-3 text-xs sm:text-sm text-plum focus:border-mauve focus:ring-1 focus:ring-mauve transition focus:outline-none cursor-pointer">
                         <option value="">-- Pilih Provinsi --</option>
                         <template x-for="prov in provinsis" :key="prov.kode">
                             <option :value="prov.kode" x-text="prov.nama" :selected="prov.kode == selectedProvinsi"></option>
@@ -237,7 +237,7 @@
 
             {{-- Dropdown Kota / Kabupaten --}}
             <div class="space-y-1">
-                <label for="kota_kode" class="block text-[11px] font-bold text-[#746B77]">Kota / Kabupaten <span class="text-rose-500">*</span></label>
+                <label for="kota_kode" class="block text-[11px] font-bold text-muted">Kota / Kabupaten <span class="text-rose-500">*</span></label>
                 <div class="relative">
                     <select 
                         id="kota_kode" 
@@ -246,7 +246,7 @@
                         x-model="selectedKota" 
                         @change="onKotaChange()"
                         :disabled="!selectedProvinsi || loadingKota"
-                        class="w-full rounded-2xl border @error('kota_kode') border-rose-600 ring-1 ring-rose-600 @else border-[#DCD5DD] @enderror bg-[#FCFAF8] px-3.5 py-3 text-xs sm:text-sm text-[#3E293F] focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] transition focus:outline-none shadow-inner disabled:bg-stone-100 disabled:cursor-not-allowed cursor-pointer">
+                        class="w-full rounded-2xl border @error('kota_kode') border-rose-600 ring-1 ring-rose-600 @else border-line @enderror bg-page px-3.5 py-3 text-xs sm:text-sm text-plum focus:border-mauve focus:ring-1 focus:ring-mauve transition focus:outline-none disabled:bg-stone-100 disabled:cursor-not-allowed cursor-pointer">
                         <option value="">-- Pilih Kota / Kab --</option>
                         <template x-for="kota in kotas" :key="kota.kode">
                             <option :value="kota.kode" x-text="kota.nama" :selected="kota.kode == selectedKota"></option>
@@ -260,14 +260,14 @@
 
             {{-- Dropdown Kecamatan --}}
             <div class="space-y-1">
-                <label for="kecamatan_kode" class="block text-[11px] font-bold text-[#746B77]">Kecamatan (Opsional)</label>
+                <label for="kecamatan_kode" class="block text-[11px] font-bold text-muted">Kecamatan (Opsional)</label>
                 <div class="relative">
                     <select 
                         id="kecamatan_kode" 
                         name="kecamatan_kode" 
                         x-model="selectedKecamatan"
                         :disabled="!selectedKota || loadingKecamatan"
-                        class="w-full rounded-2xl border @error('kecamatan_kode') border-rose-600 ring-1 ring-rose-600 @else border-[#DCD5DD] @enderror bg-[#FCFAF8] px-3.5 py-3 text-xs sm:text-sm text-[#3E293F] focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] transition focus:outline-none shadow-inner disabled:bg-stone-100 disabled:cursor-not-allowed cursor-pointer">
+                        class="w-full rounded-2xl border @error('kecamatan_kode') border-rose-600 ring-1 ring-rose-600 @else border-line @enderror bg-page px-3.5 py-3 text-xs sm:text-sm text-plum focus:border-mauve focus:ring-1 focus:ring-mauve transition focus:outline-none disabled:bg-stone-100 disabled:cursor-not-allowed cursor-pointer">
                         <option value="">-- Pilih Kecamatan --</option>
                         <template x-for="kec in kecamatans" :key="kec.kode">
                             <option :value="kec.kode" x-text="kec.nama" :selected="kec.kode == selectedKecamatan"></option>
@@ -282,7 +282,7 @@
 
         {{-- Alamat Detail / Patokan Tempat --}}
         <div class="space-y-1.5">
-            <label for="alamat_detail" class="block text-[11px] font-bold text-[#746B77]">
+            <label for="alamat_detail" class="block text-[11px] font-bold text-muted">
                 Alamat Detail / Tempat Spesifik <span class="text-rose-500">*</span>
             </label>
             <div class="relative">
@@ -292,9 +292,9 @@
                     rows="2" 
                     required
                     placeholder="Contoh: Jl. Mangga No. 12, RT 02 / RW 05, atau di area kantor / sekolah / rumah"
-                    class="w-full rounded-2xl border @error('alamat_detail') border-rose-600 ring-1 ring-rose-600 @else border-[#DCD5DD] @enderror bg-[#FCFAF8] px-4 py-3 text-xs sm:text-sm text-[#3E293F] placeholder-[#746B77]/50 focus:border-[#643B62] focus:ring-1 focus:ring-[#643B62] transition focus:outline-none resize-y shadow-inner leading-relaxed">{{ old('alamat_detail') }}</textarea>
+                    class="w-full rounded-2xl border @error('alamat_detail') border-rose-600 ring-1 ring-rose-600 @else border-line @enderror bg-page px-4 py-3 text-xs sm:text-sm text-plum placeholder-muted/50 focus:border-mauve focus:ring-1 focus:ring-mauve transition focus:outline-none resize-y leading-relaxed">{{ old('alamat_detail') }}</textarea>
             </div>
-            <p class="text-[11px] text-[#746B77]">Tuliskan nama jalan, gedung, atau patokan tempat yang kamu ingat sebisanya.</p>
+            <p class="text-[11px] text-muted">Tuliskan nama jalan, gedung, atau patokan tempat yang kamu ingat sebisanya.</p>
             @error('alamat_detail')
                 <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
             @enderror
