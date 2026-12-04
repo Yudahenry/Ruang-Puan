@@ -32,7 +32,8 @@ $warnaStatusLaporan = [
 <div class="space-y-12 pb-16">
 
     {{-- 1. HERO --}}
-    <section class="grid lg:grid-cols-12 gap-8 lg:gap-14 items-center pt-2 lg:pt-6">
+    <section class="relative grid lg:grid-cols-12 gap-8 lg:gap-14 items-center pt-2 lg:pt-6">
+<x-hero-coretan />
         <div class="lg:col-span-7">
             <p class="text-xs font-bold tracking-[0.14em] uppercase text-mauve-dark">Ruang aman untuk didengar</p>
             <h1 class="mt-4 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-plum leading-[1.05]">
@@ -53,12 +54,7 @@ $warnaStatusLaporan = [
                 </a>
             </div>
         </div>
-        <div class="lg:col-span-5 relative mx-auto w-full max-w-sm sm:max-w-md lg:max-w-none">
-            <div class="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[28px] bg-sand">
-                <img src="{{ asset('images/hero_ruang.jpg') }}" alt="Dua perempuan berbincang di sebuah ruang kerja yang hangat"
-                     class="w-full h-full object-cover object-[50%_45%]">
-            </div>
-        </div>
+        <x-hero-hias />
     </section>
 
     {{-- 2. LAYANAN --}}
