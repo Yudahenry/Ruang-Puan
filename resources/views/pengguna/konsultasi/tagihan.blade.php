@@ -26,11 +26,11 @@
         <!-- Header Invoice -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-line/60 gap-4">
             <div>
-                <span class="px-3 py-1 bg-soft text-mauve-dark rounded-xl text-[11px] font-bold tracking-wide ">
-                    INVOICE PEMESANAN
-                </span>
-                <x-logo class="mt-1" :tagline="false" />
-                <p class="text-xs text-muted">Ruang untuk didengar · Layanan Konsultasi</p>
+                <div class="flex flex-col items-start gap-3">
+                    <x-logo :tagline="false" />
+                    <span class="inline-block px-3 py-1 rounded-full bg-soft text-mauve-dark text-[11px] font-semibold">INVOICE PEMESANAN</span>
+                    <p class="text-xs text-muted">Layanan Konsultasi</p>
+                </div>
             </div>
             <div class="text-left sm:text-right">
                 <span class="text-xs text-muted block">Nomor Invoice</span>
