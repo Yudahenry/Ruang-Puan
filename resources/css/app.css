@@ -55,3 +55,6 @@ body {
     font-family: var(--font-sans);
     font-feature-settings: 'cv11', 'ss01';
 }
+
+/* Isi artikel edukasi rata kanan-kiri */
+.artikel-isi p, .artikel-isi li, .artikel-isi blockquote { text-align: justify; hyphens: auto; }
