@@ -6,6 +6,21 @@
 @extends($layout)
 
 @section($isKonselor ? 'konselor-content' : 'pengguna-content')
+@if (session('pembayaran_berhasil'))
+    <div id="notifBayar" class="print:hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+        <div class="bg-white rounded-2xl p-7 max-w-sm w-full text-center">
+            <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <h2 class="mt-4 text-lg font-bold text-plum">Pembayaran berhasil</h2>
+            <p class="mt-1 text-sm text-muted">Jadwal konsultasimu sudah aktif.</p>
+            <div class="mt-5 flex flex-col gap-2">
+                <button type="button" onclick="document.getElementById('notifBayar').remove()" class="px-5 py-2.5 rounded-full bg-plum text-white text-sm font-semibold">Lihat invoice</button>
+                <a href="{{ route('pengguna.dashboard') }}" class="px-5 py-2.5 rounded-full border border-line text-plum text-sm font-semibold">Ke beranda</a>
+            </div>
+        </div>
+    </div>
+@endif
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     
     <!-- Tombol Atas: Kembali & Cetak PDF -->

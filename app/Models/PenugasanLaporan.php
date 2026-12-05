@@ -55,6 +55,21 @@ class PenugasanLaporan extends Model
         return $this->hasMany(BuktiPenanganan::class, 'penugasan_id');
     }
 
+    public const BATAS_PENOLAKAN = 3;
+
+    public static function jumlahInstansiMenolak(int $laporanId): int
+    {
+        return static::where('laporan_id', $laporanId)
+            ->where('status', 'ditolak')
+            ->distinct()
+            ->count('instansi_id');
+    }
+
+    public function bolehDitolak(): bool
+    {
+        return self::jumlahInstansiMenolak($this->laporan_id) < self::BATAS_PENOLAKAN;
+    }
+
     public function isLewatBatas(): bool
     {
         return $this->status === 'menunggu' && $this->batas_respons_at && now()->greaterThan($this->batas_respons_at);

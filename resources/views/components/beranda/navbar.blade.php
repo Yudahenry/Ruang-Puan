@@ -30,9 +30,13 @@
         {{-- Profile Dropdown --}}
         <div class="relative" x-data="{ profileOpen: false }">
             <button @click="profileOpen = !profileOpen" class="flex items-center space-x-2 p-1 rounded-full hover:bg-soft transition">
-                <div class="w-9 h-9 rounded-full bg-plum text-white font-bold flex items-center justify-center text-sm">
-                    {{ strtoupper(substr(auth()->user()->nama ?? 'P', 0, 2)) }}
-                </div>
+                <div class="w-9 h-9 rounded-full bg-plum text-white font-bold flex items-center justify-center text-sm overflow-hidden foto-navbar">
+                        @if (auth()->user()?->foto_profil)
+                            <img src="{{ asset('storage/' . auth()->user()->foto_profil) }}" alt="Foto profil" class="w-full h-full object-cover">
+                        @else
+                            {{ strtoupper(substr(auth()->user()->nama ?? 'P', 0, 2)) }}
+                        @endif
+                    </div>
                 <div class="hidden lg:block text-left">
                     <div class="text-xs font-semibold text-plum truncate max-w-[100px]">{{ auth()->user()->nama ?? 'Pengguna' }}</div>
                     <div class="text-[11px] text-muted">Profil saya</div>

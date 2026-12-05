@@ -279,6 +279,11 @@ class KonsultasiController extends Controller
         ]);
 
         $pemesanan = Pemesanan::findOrFail($id);
+        abort_unless($pemesanan->user_id === Auth::id(), 403);
+
+        if ($pemesanan->status_pembayaran === 'lunas') {
+            return redirect()->route('konsultasi.tagihan', $pemesanan->id);
+        }
 
         $detailMetode = $request->metode_pembayaran;
         if ($request->metode_pembayaran === 'Transfer Bank') {
@@ -293,6 +298,18 @@ class KonsultasiController extends Controller
             'metode_pembayaran' => $detailMetode,
         ]);
 
+        // Catat pembayaran agar masuk ke pendapatan di dashboard admin
+        \App\Models\Pembayaran::updateOrCreate(
+            ['pemesanan_id' => $pemesanan->id],
+            [
+                'no_invoice'  => 'INV-' . str_pad((string) $pemesanan->id, 5, '0', STR_PAD_LEFT),
+                'jumlah'      => $pemesanan->total_biaya,
+                'metode'      => $request->metode_pembayaran,
+                'status'      => 'berhasil',
+                'waktu_bayar' => now(),
+            ]
+        );
+
         \App\Models\Konsultasi::firstOrCreate(
             ['pemesanan_id' => $pemesanan->id],
             [
@@ -302,7 +319,7 @@ class KonsultasiController extends Controller
             ]
         );
 
-        return redirect()->route('pengguna.dashboard')
-                         ->with('success', 'Pembayaran berhasil dikonfirmasi! Jadwal konsultasi Anda telah aktif.');
+        return redirect()->route('konsultasi.tagihan', $pemesanan->id)
+                         ->with('pembayaran_berhasil', true);
     }
 }

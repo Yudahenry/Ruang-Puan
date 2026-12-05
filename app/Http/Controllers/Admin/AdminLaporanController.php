@@ -122,13 +122,17 @@ class AdminLaporanController extends Controller
         $laporan = Laporan::findOrFail($id);
         $instansi = Instansi::findOrFail($request->instansi_id);
 
-        $service->teruskanKeInstansi(
+        try {
+            $service->teruskanKeInstansi(
             $laporan,
             $instansi,
             auth()->user(),
             $request->filled('batas_respons_jam') ? (int) $request->batas_respons_jam : null,
             $request->catatan
         );
+        } catch (\InvalidArgumentException $e) {
+            return back()->withErrors(['instansi_id' => $e->getMessage()]);
+        }
 
         return redirect()->route('admin.laporan.show', $laporan->id)
                          ->with('success', "Laporan berhasil diteruskan ke {$instansi->nama}.");

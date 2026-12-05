@@ -72,13 +72,15 @@ class ProfilController extends Controller
     private function kredensial(Request $request, ?Konselor $konselor): array
     {
         $v = $request->validate([
-            'no_str' => ['nullable', 'string', 'max:50'],
-            'no_sipp' => ['nullable', 'string', 'max:50'],
+            'no_str' => ['nullable', 'string', 'max:50', Rule::unique('konselors', 'no_str')->ignore($konselor?->id)],
+            'no_sipp' => ['nullable', 'string', 'max:50', Rule::unique('konselors', 'no_sipp')->ignore($konselor?->id)],
             'masa_berlaku_str' => ['nullable', 'date'],
             'masa_berlaku_sipp' => ['nullable', 'date'],
             'dokumen_verifikasi' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
             'dokumen_ijazah' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
         ], [
+            'no_str.unique' => 'Nomor STR ini sudah dipakai konselor lain.',
+            'no_sipp.unique' => 'Nomor SIPP ini sudah dipakai konselor lain.',
             'dokumen_verifikasi.mimes' => 'Dokumen STR/SIPP harus PDF, JPG, atau PNG.',
             'dokumen_verifikasi.max' => 'Dokumen STR/SIPP maksimal 10 MB.',
             'dokumen_ijazah.mimes' => 'Ijazah harus PDF, JPG, atau PNG.',
