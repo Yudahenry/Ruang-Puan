@@ -37,7 +37,7 @@ $warnaStatusLaporan = [
         <div class="lg:col-span-7">
             <p class="text-xs font-bold tracking-[0.14em] uppercase text-mauve-dark">Ruang aman untuk didengar</p>
             <h1 class="mt-4 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-plum leading-[1.05]">
-                Ada ruang<br><span class="font-editorial italic font-medium text-mauve-dark">untukmu.</span>
+                Ada ruang<br><span class="font-editorial italic font-medium text-mauve-dark">untukmu</span>
             </h1>
             <p class="mt-5 max-w-xl text-base text-muted leading-relaxed">
                 Tempat untuk bercerita, memperoleh pendampingan, dan memahami hak atas perlindungan.
@@ -65,7 +65,7 @@ $warnaStatusLaporan = [
                 <span class="col-span-2 sm:col-span-1 text-sm font-semibold text-muted tabular-nums">01</span>
                 <div class="col-span-9 sm:col-span-10">
                     <p class="text-sm font-semibold text-mauve-dark">Pelaporan</p>
-                    <h3 class="mt-0.5 text-xl sm:text-2xl font-bold text-plum tracking-tight">Buat laporan secara aman.</h3>
+                    <h3 class="mt-0.5 text-xl sm:text-2xl font-bold text-plum tracking-tight">Buat laporan secara aman</h3>
                 </div>
                 <span class="col-span-1 flex justify-end text-muted group-hover:text-plum transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
             </a>
@@ -73,7 +73,7 @@ $warnaStatusLaporan = [
                 <span class="col-span-2 sm:col-span-1 text-sm font-semibold text-muted tabular-nums">02</span>
                 <div class="col-span-9 sm:col-span-10">
                     <p class="text-sm font-semibold text-mauve-dark">Konsultasi</p>
-                    <h3 class="mt-0.5 text-xl sm:text-2xl font-bold text-plum tracking-tight">Temukan pendamping profesional.</h3>
+                    <h3 class="mt-0.5 text-xl sm:text-2xl font-bold text-plum tracking-tight">Temukan pendamping profesional</h3>
                 </div>
                 <span class="col-span-1 flex justify-end text-muted group-hover:text-plum transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
             </a>
@@ -81,7 +81,7 @@ $warnaStatusLaporan = [
                 <span class="col-span-2 sm:col-span-1 text-sm font-semibold text-muted tabular-nums">03</span>
                 <div class="col-span-9 sm:col-span-10">
                     <p class="text-sm font-semibold text-mauve-dark">Edukasi</p>
-                    <h3 class="mt-0.5 text-xl sm:text-2xl font-bold text-plum tracking-tight">Kenali hak dan perlindungan.</h3>
+                    <h3 class="mt-0.5 text-xl sm:text-2xl font-bold text-plum tracking-tight">Kenali hak dan perlindungan</h3>
                 </div>
                 <span class="col-span-1 flex justify-end text-muted group-hover:text-plum transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
             </a>

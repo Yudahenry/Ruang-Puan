@@ -92,7 +92,7 @@
                 <div class="lg:col-span-7">
                     <p class="text-xs font-bold tracking-[0.14em] uppercase text-mauve-dark">Ruang aman untuk didengar</p>
                     <h1 class="mt-4 text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-plum leading-[1.05]">
-                        Ada ruang<br><span class="font-editorial italic font-medium text-mauve-dark">untukmu.</span>
+                        Ada ruang<br><span class="font-editorial italic font-medium text-mauve-dark">untukmu</span>
                     </h1>
                     <p class="mt-5 max-w-xl text-base text-muted leading-relaxed">
                         Tempat untuk bercerita, memperoleh pendampingan, dan memahami hak atas perlindungan.

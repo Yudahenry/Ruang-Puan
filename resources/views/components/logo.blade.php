@@ -20,7 +20,7 @@
     <span class="flex flex-col justify-center leading-none">
         <span class="font-editorial font-semibold tracking-tight {{ $word }} {{ $wordColor }}">Ruang Puan</span>
         @if ($tagline)
-            <span class="mt-1.5 font-normal {{ $tag }} {{ $tagColor }}">Ruang untuk didengar.</span>
+            <span class="mt-1.5 font-normal {{ $tag }} {{ $tagColor }}">Ruang untuk didengar</span>
         @endif
     </span>
 </span>

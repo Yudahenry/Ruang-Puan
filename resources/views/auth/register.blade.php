@@ -24,7 +24,7 @@
                 <x-logo />
             </div>
 
-            <h2 class="font-heading text-5xl xl:text-6xl leading-[1.12] mb-5">Kamu tidak<br>sendiri.</h2>
+            <h2 class="font-heading text-5xl xl:text-6xl leading-[1.12] mb-5">Kamu tidak<br>sendiri</h2>
             <p class="text-xs text-plum/70 max-w-xs leading-relaxed">
                 Apa pun yang sedang kamu lalui, ada ruang untuk bercerita, belajar, dan melangkah bersama.
             </p>
@@ -102,7 +102,7 @@
 
         <div class="flex-1 flex flex-col justify-center max-w-md w-full mx-auto py-8">
             <p class="text-[9px] tracking-[0.2em] font-bold text-mauve-dark mb-3">RUANG UNTUKMU</p>
-            <h1 class="font-heading text-4xl sm:text-5xl leading-[1.12] mb-4">Buat akun<br>barumu.</h1>
+            <h1 class="font-heading text-4xl sm:text-5xl leading-[1.12] mb-4">Buat akun<br>barumu</h1>
             <p class="text-xs text-plum/60 mb-8 max-w-xs leading-relaxed">
                 Bergabung dengan Ruang Puan untuk pelaporan dan konsultasi yang aman.
             </p>

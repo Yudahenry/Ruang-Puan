@@ -242,7 +242,7 @@
             <x-logo size="sm" :tagline="false" />
         </div>
         <div class="italic text-muted text-center font-serif">
-            "Ruang untuk didengar. Bekal untuk melangkah."
+            "Ruang untuk didengar Bekal untuk melangkah."
         </div>
         <div class="flex items-center space-x-6 text-xs text-muted">
             <a href="{{ route('direktori.index') }}" class="hover:text-plum transition">Direktori bantuan</a>

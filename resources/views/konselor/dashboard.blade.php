@@ -27,7 +27,7 @@
                 </div>
 
                 <h1 class="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-white tracking-tight leading-tight">
-                    Selamat Praktik, {{ $greetingName ?? (auth()->user()->nama ?? 'Konselor') }}.
+                    Selamat Praktik, {{ $greetingName ?? (auth()->user()->nama ?? 'Konselor') }}
                 </h1>
                 <p class="text-xs sm:text-sm text-soft/85 font-light leading-relaxed">
                     Pantau agenda konsultasi hari ini, verifikasi permintaan booking baru, dan pastikan setiap sesi berjalan aman serta terstandarisasi.

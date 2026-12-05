@@ -8,7 +8,7 @@
         <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-end">
             <div class="lg:col-span-7">
                 <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-plum leading-[1.05]">
-                    Pusat edukasi<br><span class="font-editorial italic font-medium text-mauve-dark">&amp; literasi.</span>
+                    Pusat edukasi<br><span class="font-editorial italic font-medium text-mauve-dark">&amp; literasi</span>
                 </h1>
                 <p class="mt-5 max-w-xl text-base text-muted leading-relaxed">
                     Pelajari hak-hak perlindungan, panduan kesehatan mental, pencegahan kekerasan, serta artikel inspiratif secara komprehensif.
