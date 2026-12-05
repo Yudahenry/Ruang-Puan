@@ -24,7 +24,7 @@
                 <x-logo />
             </div>
 
-            <h2 class="font-heading text-4xl xl:text-5xl leading-[1.12] mb-5 text-plum">Kamu tidak<br>sendiri.</h2>
+            <h2 class="font-heading text-4xl xl:text-5xl leading-[1.12] mb-5 text-plum">Kamu tidak<br>sendiri</h2>
             <p class="text-xs text-muted max-w-xs leading-relaxed">
                 Apa pun yang sedang kamu lalui, ada ruang untuk bercerita, belajar, dan melangkah bersama.
             </p>
@@ -88,7 +88,7 @@
 
         <div class="flex-1 flex flex-col justify-center max-w-md w-full mx-auto py-10">
             <p class="text-[9px] tracking-[0.2em] font-bold text-mauve-dark mb-3 ">RUANG UNTUKMU</p>
-            <h1 class="font-heading text-3xl sm:text-4xl leading-[1.12] mb-3 text-plum">Selamat datang<br>kembali.</h1>
+            <h1 class="font-heading text-3xl sm:text-4xl leading-[1.12] mb-3 text-plum">Selamat datang<br>kembali</h1>
             <p class="text-xs text-muted mb-8 max-w-xs leading-relaxed">
                 Masuk untuk mengakses dukungan dan informasi yang kamu butuhkan.
             </p>

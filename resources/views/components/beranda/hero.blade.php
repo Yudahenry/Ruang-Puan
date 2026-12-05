@@ -16,7 +16,7 @@
 
             {{-- Headline 2 baris font serif --}}
             <h1 class="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight font-serif leading-[1.1]">
-                Ada ruang untukmu.<br>Di setiap langkah.
+                Ada ruang untukmu<br>Di setiap langkah
             </h1>
 
             {{-- Subheadline --}}

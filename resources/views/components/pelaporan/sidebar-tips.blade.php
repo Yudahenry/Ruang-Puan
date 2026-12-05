@@ -10,7 +10,7 @@
 
     {{-- Title --}}
     <h3 class="font-serif text-xl font-bold text-plum mt-3 leading-snug">
-        Tidak harus bercerita dengan sempurna.
+        Tidak harus bercerita dengan sempurna
     </h3>
 
     {{-- Body Intro --}}

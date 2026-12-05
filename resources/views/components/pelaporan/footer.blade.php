@@ -6,7 +6,7 @@
     </div>
     
     <div class="italic text-muted font-serif">
-        "Ruang untuk didengar. Bekal untuk melangkah."
+        "Ruang untuk didengar Bekal untuk melangkah."
     </div>
     
     <div class="flex items-center space-x-6 text-muted">
