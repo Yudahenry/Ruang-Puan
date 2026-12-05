@@ -115,7 +115,7 @@ class InstansiLaporanController extends Controller
         $this->authorize('update', $penugasan);
 
         try {
-            $this->statusService->instansiTerima($penugasan, Auth::user());
+            $this->statusService->instansiTerima($penugasan);
             return redirect()->route('instansi.laporan.show', $penugasan->id)
                 ->with('success', 'Penugasan laporan berhasil diterima. Silakan lakukan koordinasi dan tindakan penanganan.');
         } catch (\Exception $e) {

@@ -48,12 +48,16 @@
                     </button>
                 </form>
 
+                @if ($penugasan->bolehDitolak())
                 <button type="button" 
                         onclick="document.getElementById('modalTolakPenugasan').classList.remove('hidden')"
                         class="px-4 py-2.5 bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-bold text-xs rounded-xl transition flex items-center space-x-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                     <span>Tolak Penugasan</span>
                 </button>
+                @else
+                <span class="px-4 py-2.5 bg-amber-50 text-amber-800 border border-amber-200 font-bold text-xs rounded-xl">Wajib ditangani: sudah ditolak 3 instansi</span>
+                @endif
             </div>
         @endif
     </div>

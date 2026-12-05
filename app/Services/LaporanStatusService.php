@@ -40,6 +40,11 @@ class LaporanStatusService
             throw new InvalidArgumentException("Instansi '{$instansi->nama}' sedang tidak aktif.");
         }
 
+        if (PenugasanLaporan::jumlahInstansiMenolak($laporan->id) >= PenugasanLaporan::BATAS_PENOLAKAN
+            && PenugasanLaporan::where('laporan_id', $laporan->id)->where('instansi_id', $instansi->id)->where('status', 'ditolak')->exists()) {
+            throw new InvalidArgumentException("Instansi '{$instansi->nama}' sudah pernah menolak laporan ini. Pilih instansi lain.");
+        }
+
         return DB::transaction(function () use ($laporan, $instansi, $admin, $batasResponsJam, $catatan) {
             $jamBatas = $batasResponsJam ?? (int) config('instansi.batas_respons_jam', 48);
             $batasResponsAt = now()->addHours($jamBatas);
@@ -144,6 +149,10 @@ class LaporanStatusService
         $alasanBersih = trim($alasanTolak);
         if ($alasanBersih === '') {
             throw new InvalidArgumentException("Alasan penolakan wajib diisi.");
+        }
+
+        if (! $penugasan->bolehDitolak()) {
+            throw new InvalidArgumentException('Laporan ini sudah ditolak 3 instansi berbeda, sehingga wajib ditangani oleh instansi Anda.');
         }
 
         DB::transaction(function () use ($penugasan, $alasanBersih) {

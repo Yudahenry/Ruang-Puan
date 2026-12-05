@@ -302,6 +302,12 @@
                 <div class="bg-white rounded-2xl border border-line p-5 space-y-4">
                     <div class="border-b pb-2">
                         <h3 class="font-bold font-serif text-sm text-plum">Teruskan ke Instansi Mitra</h3>
+                        @if (\App\Models\PenugasanLaporan::jumlahInstansiMenolak($laporan->id) >= \App\Models\PenugasanLaporan::BATAS_PENOLAKAN)
+                            <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2 my-2">Sudah ditolak 3 instansi. Instansi berikutnya wajib menangani.</p>
+                        @endif
+                        @error('instansi_id')
+                            <p class="text-[11px] text-rose-700 my-1">{{ $message }}</p>
+                        @enderror
                         <p class="text-[11px] text-muted mt-0.5">Sistem secara otomatis mendeteksi instansi aktif di wilayah kejadian.</p>
                     </div>
 

@@ -100,8 +100,12 @@
             <div class="relative" @click.away="profileDropdown = false">
                 <button type="button" @click="profileDropdown = !profileDropdown"
                         class="flex items-center space-x-2.5 p-1 sm:pr-3 rounded-full hover:bg-soft transition focus:outline-none">
-                    <div class="w-9 h-9 rounded-full bg-plum text-white flex items-center justify-center font-bold text-xs">
-                        {{ $initials ?: 'DL' }}
+                    <div class="w-9 h-9 rounded-full bg-plum text-white flex items-center justify-center font-bold text-xs overflow-hidden foto-navbar">
+                        @if (auth()->user()?->foto_profil)
+                            <img src="{{ asset('storage/' . auth()->user()->foto_profil) }}" alt="Foto profil" class="w-full h-full object-cover">
+                        @else
+                            {{ $initials ?: 'DL' }}
+                        @endif
                     </div>
                     <div class="text-left hidden sm:block">
                         <div class="text-xs font-semibold text-plum leading-tight truncate max-w-[110px]">{{ $counselorName }}</div>
