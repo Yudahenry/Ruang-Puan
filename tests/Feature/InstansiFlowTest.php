@@ -113,7 +113,7 @@ class InstansiFlowTest extends TestCase
     {
         return Laporan::create([
             'user_id' => $this->pelapor->id,
-            'kode_pelacakan' => 'LP-' . strtoupper(substr(uniqid(), 0, 8)),
+            'kode_pelacakan' => 'LP-' . strtoupper(\Illuminate\Support\Str::random(8)),
             'jenis_kasus' => 'kekerasan_fisik',
             'kronologi' => 'Telah terjadi tindak kekerasan fisik pada tanggal 10.',
             'waktu_kejadian' => now()->subDays(2),
@@ -327,5 +327,75 @@ class InstansiFlowTest extends TestCase
 
         $response->assertSessionHasErrors('email');
         $this->assertGuest();
+    }
+
+    /**
+     * Test Regresi:
+     * Mengakses /instansi/laporan/{id} harus membuka PenugasanLaporan dengan id tersebut,
+     * bukan penugasan lain yang kebetulan memiliki laporan_id sama dengan {id}.
+     */
+    public function test_detail_penugasan_memprioritaskan_id_penugasan_bukan_laporan_id(): void
+    {
+        $laporan1 = $this->createLaporan(false);
+        $laporan2 = $this->createLaporan(false); // id = 2
+
+        // Penugasan #1 (id = 1) untuk laporan #2 yang sudah selesai
+        $penugasanLama = PenugasanLaporan::create([
+            'laporan_id' => $laporan2->id,
+            'instansi_id' => $this->instansi1->id,
+            'diteruskan_oleh' => $this->adminUser->id,
+            'status' => 'selesai',
+            'selesai_at' => now()->subDays(5),
+        ]);
+
+        // Penugasan #2 (id = 2) untuk laporan #1 yang masih menunggu respons
+        $penugasanBaru = PenugasanLaporan::create([
+            'laporan_id' => $laporan1->id,
+            'instansi_id' => $this->instansi1->id,
+            'diteruskan_oleh' => $this->adminUser->id,
+            'status' => 'menunggu',
+            'batas_respons_at' => now()->addHours(48),
+        ]);
+
+        // Buka /instansi/laporan/2 (harus menampilkan penugasanBaru yang statusnya 'menunggu', bukan penugasanLama)
+        $response = $this->actingAs($this->instansiUser1)
+            ->get(route('instansi.laporan.show', $penugasanBaru->id));
+
+        $response->assertStatus(200);
+        $response->assertSee($laporan1->kode_pelacakan);
+        $response->assertSee('Terima Kasus Ini');
+        $response->assertDontSee('Penanganan Kasus Tuntas Disetujui');
+    }
+
+    /**
+     * Test Penolakan Penugasan oleh Instansi:
+     * Penugasan ditandai ditolak dan laporan kembali ke status diverifikasi agar Admin bisa meneruskan ulang.
+     */
+    public function test_instansi_dapat_menolak_penugasan_dan_laporan_kembali_diverifikasi(): void
+    {
+        $laporan = $this->createLaporan(false);
+
+        $penugasan = PenugasanLaporan::create([
+            'laporan_id' => $laporan->id,
+            'instansi_id' => $this->instansi1->id,
+            'diteruskan_oleh' => $this->adminUser->id,
+            'status' => 'menunggu',
+            'batas_respons_at' => now()->addHours(48),
+        ]);
+        $laporan->update(['status' => 'diteruskan']);
+
+        $response = $this->actingAs($this->instansiUser1)
+            ->post(route('instansi.laporan.tolak', $penugasan->id), [
+                'alasan_tolak' => 'Lokasi kejadian berada di luar wilayah cakupan layanan kami.',
+            ]);
+
+        $response->assertRedirect(route('instansi.laporan.index'));
+
+        $penugasan->refresh();
+        $laporan->refresh();
+
+        $this->assertEquals('ditolak', $penugasan->status);
+        $this->assertEquals('Lokasi kejadian berada di luar wilayah cakupan layanan kami.', $penugasan->alasan_tolak);
+        $this->assertEquals('diverifikasi', $laporan->status);
     }
 }

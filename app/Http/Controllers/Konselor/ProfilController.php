@@ -79,8 +79,8 @@ class ProfilController extends Controller
             'dokumen_verifikasi' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
             'dokumen_ijazah' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
         ], [
-            'no_str.unique' => 'Nomor STR ini sudah dipakai konselor lain.',
-            'no_sipp.unique' => 'Nomor SIPP ini sudah dipakai konselor lain.',
+            'no_str.unique' => 'Nomor STR ini sudah terhubung dengan akun mitra terdaftar',
+            'no_sipp.unique' => 'Nomor SIPP ini sudah terhubung dengan akun mitra terdaftar',
             'dokumen_verifikasi.mimes' => 'Dokumen STR/SIPP harus PDF, JPG, atau PNG.',
             'dokumen_verifikasi.max' => 'Dokumen STR/SIPP maksimal 10 MB.',
             'dokumen_ijazah.mimes' => 'Ijazah harus PDF, JPG, atau PNG.',

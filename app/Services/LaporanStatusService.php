@@ -168,13 +168,12 @@ class LaporanStatusService
             ]);
 
             // Catat tanggapan riwayat
-            TanggapanLaporan::create([
-                'laporan_id'              => $laporan->id,
-                'admin_id'                => $penugasan->diteruskan_oleh ?? 1,
-                'isi_tanggapan'           => "Penugasan ditolak oleh {$penugasan->instansi->nama}. Alasan: {$alasanBersih}. Laporan dikembalikan ke antrean verifikasi Admin.",
-                'status_laporan_saat_itu' => 'diverifikasi',
-                'created_at'              => now(),
-            ]);
+            $this->catatTanggapanAman(
+                $laporan,
+                $penugasan->diteruskanOleh,
+                "Penugasan ditolak oleh {$penugasan->instansi->nama}. Alasan: {$alasanBersih}. Laporan dikembalikan ke antrean verifikasi Admin.",
+                'diverifikasi'
+            );
 
             LogAktivitas::catat(
                 'penugasan_ditolak',
@@ -183,15 +182,19 @@ class LaporanStatusService
             );
 
             // Notifikasi ke admin penerus
-            if ($penugasan->diteruskanOleh) {
-                Notifikasi::create([
-                    'user_id'     => $penugasan->diteruskanOleh->id,
-                    'jenis'       => 'penugasan_ditolak',
-                    'isi'         => "Instansi {$penugasan->instansi->nama} menolak penugasan laporan #{$laporan->kode_pelacakan}. Alasan: {$alasanBersih}",
-                    'saluran'     => 'in_app',
-                    'status_baca' => 'belum_dibaca',
-                    'created_at'  => now(),
-                ]);
+            if ($penugasan->diteruskanOleh && class_exists(Notifikasi::class)) {
+                try {
+                    Notifikasi::create([
+                        'user_id'     => $penugasan->diteruskanOleh->id,
+                        'jenis'       => 'penugasan_ditolak',
+                        'isi'         => "Instansi {$penugasan->instansi->nama} menolak penugasan laporan #{$laporan->kode_pelacakan}. Alasan: {$alasanBersih}",
+                        'saluran'     => 'in_app',
+                        'status_baca' => 'belum_dibaca',
+                        'created_at'  => now(),
+                    ]);
+                } catch (\Throwable $e) {
+                    // Abaikan jika tabel notifikasi custom tidak tersedia
+                }
             }
         });
     }
@@ -471,6 +474,28 @@ class LaporanStatusService
                 );
             }
         });
+    }
+
+    /**
+     * Catat tanggapan timeline laporan dengan memastikan admin_id merujuk ke tabel admins.
+     */
+    private function catatTanggapanAman(Laporan $laporan, ?User $adminUser, string $isiTanggapan, string $statusSaatItu): void
+    {
+        $adminId = $adminUser?->admin?->id
+            ?? $laporan->ditangani_oleh
+            ?? \App\Models\Admin::query()->value('id');
+
+        if (! $adminId) {
+            return;
+        }
+
+        TanggapanLaporan::create([
+            'laporan_id'              => $laporan->id,
+            'admin_id'                => $adminId,
+            'isi_tanggapan'           => $isiTanggapan,
+            'status_laporan_saat_itu' => $statusSaatItu,
+            'created_at'              => now(),
+        ]);
     }
 
     /**

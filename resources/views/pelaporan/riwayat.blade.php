@@ -7,121 +7,133 @@
         'diverifikasi'          => 'border-l-indigo-400',
         'diproses'              => 'border-l-amber-400',
         'diteruskan_ke_lembaga' => 'border-l-violet-400',
-        'diteruskan'            => 'border-l-mauve',
+        'diteruskan'            => 'border-l-purple-400',
         'diterima_instansi'     => 'border-l-blue-400',
         'ditangani'             => 'border-l-indigo-500',
         'menunggu_verifikasi'   => 'border-l-amber-500',
         'selesai'               => 'border-l-emerald-500',
         'ditolak'               => 'border-l-rose-400',
-        'ditutup'               => 'border-l-muted',
+        'ditutup'               => 'border-l-gray-400',
     ];
 @endphp
 
 <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
     <a href="{{ route('pengguna.dashboard') }}"
-       class="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-plum transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-        Dashboard
+       class="inline-flex items-center gap-2 px-4 py-2 bg-[#643B62] hover:bg-[#3E293F] text-white rounded-full text-xs font-semibold shadow-sm transition group">
+        <span class="transform group-hover:-translate-x-1 transition">&larr;</span>
+        <span>Kembali ke Dashboard</span>
     </a>
 
-    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
-        <div>
-            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-plum leading-tight">Riwayat <span class="font-editorial italic font-medium text-mauve-dark">laporan</span></h1>
-            <p class="mt-3 max-w-xl text-muted leading-relaxed">Daftar laporan yang pernah Anda ajukan beserta statusnya.</p>
+    {{-- Banner header --}}
+    <div class="relative overflow-hidden bg-[#3E293F] rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+        <div class="absolute -right-10 -bottom-12 w-56 h-56 bg-[#643B62]/40 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+            <div>
+                <p class="text-[11px] tracking-widest uppercase text-[#EEE7F2]/80">Pelaporan</p>
+                <h1 class="text-3xl font-bold font-serif mt-1">Riwayat Laporan</h1>
+                <p class="text-sm text-[#EEE7F2]/80 font-light mt-1">Daftar laporan yang pernah Anda ajukan beserta statusnya.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a href="{{ route('pelaporan.cek') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/30 text-white rounded-xl text-xs font-semibold transition">
+                    🔎 Cek Status
+                </a>
+                <a href="{{ route('pelaporan.buat') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-[#EEE7F2] text-[#3E293F] rounded-xl text-xs font-semibold shadow-md transition group">
+                    <span>+ Buat Laporan Baru</span>
+                    <span class="transform group-hover:translate-x-1 transition">&rarr;</span>
+                </a>
+            </div>
         </div>
-        <div class="flex flex-wrap gap-2 shrink-0">
-            <a href="{{ route('pelaporan.cek') }}"
-               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-line-strong text-plum hover:bg-sand text-sm font-semibold transition">
-                Cek status
-            </a>
-            <a href="{{ route('pelaporan.buat') }}"
-               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-plum hover:bg-plum-dark text-white text-sm font-semibold transition">
-                Buat laporan baru
-            </a>
-        </div>
-    </header>
+    </div>
 
     {{-- Ringkasan --}}
-    <dl class="grid grid-cols-3 divide-x divide-line border-y border-line">
-        @foreach ([['Total laporan', $ringkasan['total']], ['Sedang berjalan', $ringkasan['aktif']], ['Selesai / ditutup', $ringkasan['selesai']]] as [$label, $nilai])
-            <div class="py-5 px-3 sm:px-6 first:pl-0">
-                <dt class="text-sm text-muted">{{ $label }}</dt>
-                <dd class="mt-1 text-3xl sm:text-4xl font-bold text-plum tabular-nums tracking-tight">{{ str_pad((string) $nilai, 2, '0', STR_PAD_LEFT) }}</dd>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        @foreach ([
+            ['Total Laporan', $ringkasan['total'], '📋', 'bg-[#EEE7F2]'],
+            ['Sedang Berjalan', $ringkasan['aktif'], '⏳', 'bg-amber-100'],
+            ['Selesai / Ditutup', $ringkasan['selesai'], '✅', 'bg-emerald-100'],
+        ] as [$label, $nilai, $ikon, $bg])
+            <div class="bg-white border border-[#DCD5DD] rounded-2xl shadow-sm p-5 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl {{ $bg }} text-[#643B62] flex items-center justify-center text-xl flex-shrink-0">{{ $ikon }}</div>
+                <div>
+                    <p class="text-xs text-[#746B77]">{{ $label }}</p>
+                    <p class="text-2xl font-bold font-serif text-[#3E293F]">{{ $nilai }}</p>
+                </div>
             </div>
         @endforeach
-    </dl>
+    </div>
 
     {{-- Filter dan pencarian --}}
-    <form method="GET" action="{{ route('pelaporan.riwayat') }}" class="flex flex-col sm:flex-row gap-3">
-        <div class="relative flex-1">
-            <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" name="q" value="{{ $q }}" placeholder="Cari kode pelacakan (contoh: RP-ABC123)"
-                   class="w-full bg-white border border-line rounded-full pl-11 pr-4 py-2.5 text-sm text-plum placeholder-muted/60 focus:outline-none focus:border-mauve focus:ring-1 focus:ring-mauve">
-        </div>
+    <form method="GET" action="{{ route('pelaporan.riwayat') }}"
+          class="bg-white border border-[#DCD5DD] rounded-2xl shadow-sm p-4 flex flex-col sm:flex-row gap-3">
+        <input type="text" name="q" value="{{ $q }}" placeholder="Cari kode pelacakan (contoh: RP-ABC123)"
+               class="flex-1 bg-[#FCFAF8] border border-[#DCD5DD] rounded-xl px-3 py-2.5 text-xs text-[#3E293F] focus:outline-none focus:ring-2 focus:ring-[#643B62]/30">
         <select name="status"
-                class="sm:w-56 bg-white border border-line rounded-full px-4 py-2.5 text-sm text-plum focus:outline-none focus:border-mauve focus:ring-1 focus:ring-mauve">
+                class="sm:w-56 bg-[#FCFAF8] border border-[#DCD5DD] rounded-xl px-3 py-2.5 text-xs text-[#3E293F] focus:outline-none focus:ring-2 focus:ring-[#643B62]/30">
             <option value="">Semua status</option>
             @foreach (\App\Models\Laporan::STATUS_LIST as $s)
                 <option value="{{ $s }}" @selected($status === $s)>{{ \App\Models\Laporan::labelStatus($s) }}</option>
             @endforeach
         </select>
         <button type="submit"
-                class="px-6 py-2.5 rounded-full bg-plum hover:bg-plum-dark text-white text-sm font-semibold transition">
+                class="px-5 py-2.5 bg-[#643B62] hover:bg-[#3E293F] text-white rounded-xl text-xs font-semibold shadow-sm transition">
             Terapkan
         </button>
         @if ($q !== '' || $status)
             <a href="{{ route('pelaporan.riwayat') }}"
-               class="px-3 py-2.5 text-sm font-semibold text-muted hover:text-plum text-center flex items-center justify-center">Reset</a>
+               class="px-4 py-2.5 text-xs font-semibold text-[#746B77] hover:text-[#3E293F] text-center flex items-center justify-center">Reset</a>
         @endif
     </form>
 
     {{-- Daftar --}}
     @if ($laporans->isEmpty())
-        <div class="py-16 text-center">
-            <div class="w-14 h-14 mx-auto rounded-full bg-sand text-mauve-dark flex items-center justify-center text-2xl mb-4"><svg class="inline-block w-[1.15em] h-[1.15em] align-[-0.2em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></div>
+        <div class="bg-white border border-[#DCD5DD] rounded-2xl shadow-sm px-6 py-14 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-[#EEE7F2] text-[#643B62] flex items-center justify-center text-2xl mb-4">📋</div>
             @if ($q !== '' || $status)
-                <h3 class="text-lg font-bold font-serif text-plum">Tidak ada laporan yang cocok</h3>
-                <p class="text-xs text-muted font-light mt-2">Coba ubah kata kunci atau filter status.</p>
+                <h3 class="text-lg font-bold font-serif text-[#3E293F]">Tidak ada laporan yang cocok</h3>
+                <p class="text-xs text-[#746B77] font-light mt-2">Coba ubah kata kunci atau filter status.</p>
             @else
-                <h3 class="text-lg font-bold font-serif text-plum">Belum ada laporan</h3>
-                <p class="text-xs text-muted font-light mt-2 max-w-sm mx-auto leading-relaxed">
+                <h3 class="text-lg font-bold font-serif text-[#3E293F]">Belum ada laporan</h3>
+                <p class="text-xs text-[#746B77] font-light mt-2 max-w-sm mx-auto leading-relaxed">
                     Laporan yang Anda kirim, termasuk yang anonim, akan muncul di sini beserta perkembangan statusnya.
                 </p>
                 <a href="{{ route('pelaporan.buat') }}"
-                   class="inline-flex items-center gap-2 mt-6 px-5 py-2.5 bg-plum hover:bg-plum-dark text-white rounded-full text-xs font-semibold transition">
-                    Buat laporan pertamamu
+                   class="inline-flex items-center gap-2 mt-6 px-5 py-2.5 bg-[#643B62] hover:bg-[#3E293F] text-white rounded-xl text-xs font-semibold shadow-sm transition">
+                    Buat laporan pertamamu &rarr;
                 </a>
             @endif
         </div>
     @else
         <div class="space-y-4">
             @foreach ($laporans as $laporan)
-                <div class="bg-white border border-line rounded-2xl hover:border-line-strong transition p-5 sm:p-6">
+                <div class="bg-white border border-[#DCD5DD] border-l-4 {{ $aksen[$laporan->status] ?? 'border-l-[#DCD5DD]' }} rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition p-5 sm:p-6">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-mono font-bold text-plum text-sm">{{ $laporan->kode_pelacakan }}</span>
-                                <span class="inline-flex px-2 py-0.5 rounded-xl bg-soft border border-line text-[11px] font-semibold text-mauve-dark">
-                                    {{ $laporan->anonim ? 'Anonim' : 'Bernama' }}
+                                <span class="font-mono font-bold text-[#3E293F] text-sm">{{ $laporan->kode_pelacakan }}</span>
+                                <span class="inline-flex px-2 py-0.5 rounded-full bg-[#EEE7F2] border border-[#DCD5DD] text-[10px] font-semibold text-[#643B62]">
+                                    {{ $laporan->anonim ? '🕶️ Anonim' : '👤 Bernama' }}
                                 </span>
                             </div>
-                            <p class="text-base font-bold font-serif text-plum mt-1">{{ $laporan->jenisKasusLabel() }}</p>
-                            <p class="text-xs text-muted mt-1">
+                            <p class="text-base font-bold font-serif text-[#3E293F] mt-1">{{ $laporan->jenisKasusLabel() }}</p>
+                            <p class="text-xs text-[#746B77] mt-1">
                                 Dikirim {{ $laporan->created_at?->translatedFormat('d F Y, H:i') }}
                                 &middot; {{ $laporan->buktiLaporans()->count() }} berkas bukti
                             </p>
-                            <p class="text-xs text-muted mt-0.5 truncate max-w-xl">
-                                <svg class="inline-block w-[1.15em] h-[1.15em] align-[-0.2em] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg> {{ $laporan->lokasi_lengkap }}
+                            <p class="text-xs text-[#746B77] mt-0.5 truncate max-w-xl">
+                                📍 {{ $laporan->lokasi_lengkap }}
                             </p>
                         </div>
 
                         <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3">
                             @include('pelaporan._badge', ['status' => $laporan->status])
                             <a href="{{ route('pelaporan.lacak', $laporan->kode_pelacakan) }}"
-                               class="inline-flex items-center gap-2 px-4 py-2 bg-plum hover:bg-plum-dark text-white rounded-xl text-xs font-semibold transition group">
+                               class="inline-flex items-center gap-2 px-4 py-2 bg-[#643B62] hover:bg-[#3E293F] text-white rounded-xl text-xs font-semibold shadow-sm transition group">
                                 <span>Lacak / Detail</span>
-                                </a>
+                                <span class="transform group-hover:translate-x-1 transition">&rarr;</span>
+                            </a>
                         </div>
                     </div>
                 </div>

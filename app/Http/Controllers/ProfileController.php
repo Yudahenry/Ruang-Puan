@@ -61,8 +61,8 @@ class ProfileController extends Controller
             'tarif' => ['nullable', 'numeric', 'min:0'],
             'dokumen_verifikasi' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
         ], [
-            'no_str.unique' => 'Nomor STR ini sudah dipakai konselor lain.',
-            'no_sipp.unique' => 'Nomor SIPP ini sudah dipakai konselor lain.',
+            'no_str.unique' => 'Nomor STR ini sudah terhubung dengan akun mitra terdaftar',
+            'no_sipp.unique' => 'Nomor SIPP ini sudah terhubung dengan akun mitra terdaftar',
             'no_hp.regex' => 'Nomor HP tidak valid (8-20 karakter, hanya angka, +, - dan spasi).',
             'kontak_darurat_nomor.regex' => 'Nomor kontak darurat tidak valid (8-20 karakter, hanya angka, +, - dan spasi).',
         ]);

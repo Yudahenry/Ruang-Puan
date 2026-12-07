@@ -34,11 +34,17 @@ class InstansiLaporanController extends Controller
         }
 
         $penugasan = PenugasanLaporan::where('instansi_id', $instansi->id)
-            ->where(function ($query) use ($id) {
-                $query->where('id', $id)->orWhere('laporan_id', $id);
-            })
+            ->where('id', $id)
             ->with(['laporan.provinsi', 'laporan.kota', 'laporan.kecamatan', 'buktiPenanganans'])
-            ->firstOrFail();
+            ->first();
+
+        if (!$penugasan) {
+            $penugasan = PenugasanLaporan::where('instansi_id', $instansi->id)
+                ->where('laporan_id', $id)
+                ->latest('id')
+                ->with(['laporan.provinsi', 'laporan.kota', 'laporan.kecamatan', 'buktiPenanganans'])
+                ->firstOrFail();
+        }
 
         return $penugasan;
     }
