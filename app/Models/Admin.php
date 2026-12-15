@@ -22,14 +22,6 @@ class Admin extends Authenticatable
         'remember_token',
     ];
 
-    /**
-     * Menegaskan bahwa kolom identifikasi untuk login adalah 'email'.
-     */
-    public function getAuthIdentifierName()
-    {
-        return 'email';
-    }
-
     public function user()
     {
         return $this->belongsTo(User::class);
