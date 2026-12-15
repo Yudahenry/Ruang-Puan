@@ -157,6 +157,20 @@
                         </div>
 
                     </div>
+
+                    @if ($p->konsultasi?->punyaKesimpulan() && ! in_array($statusRaw, ['batal', 'ditolak']))
+                        @php $kes = $p->konsultasi; @endphp
+                        <div class="mt-5 pt-4 border-t border-line/60 space-y-2 text-xs text-plum">
+                            <p class="font-bold font-serif text-sm">Kesimpulan dari konselor</p>
+                            <div class="bg-page border border-line/60 rounded-2xl p-4 space-y-2">
+                                <p><span class="text-muted">Gambaran kondisi:</span><br>{!! nl2br(e($kes->gambaran_kondisi)) !!}</p>
+                                <p><span class="text-muted">Kesimpulan:</span><br>{!! nl2br(e($kes->kesimpulan)) !!}</p>
+                                <p><span class="text-muted">Yang disarankan untuk dilakukan:</span><br>{!! nl2br(e($kes->saran_tindak_lanjut)) !!}</p>
+                                <p><span class="text-muted">Rujukan:</span> {{ \App\Models\Konsultasi::RUJUKAN[$kes->rujukan] ?? '-' }}</p>
+                            </div>
+                            <p class="text-[11px] text-muted">Catatan ini bukan diagnosis medis. Jika kamu merasa tidak aman atau butuh bantuan segera, hubungi layanan darurat setempat.</p>
+                        </div>
+                    @endif
                 </div>
             @endforeach
         </div>

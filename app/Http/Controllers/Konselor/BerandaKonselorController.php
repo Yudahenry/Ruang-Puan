@@ -98,7 +98,20 @@ class BerandaKonselorController extends Controller
             ->orderBy('jadwal_konsultasis.tanggal', 'asc')
             ->orderBy('jadwal_konsultasis.jam_mulai', 'asc')
             ->select('pemesanans.*')
-            ->first();
+            ->get()
+            ->first(function ($p) { // sesiBelumBerakhir: lewati sesi yang jamnya sudah selesai
+                $j = $p->jadwal;
+                if (! $j) {
+                    return false;
+                }
+                $tgl = Carbon::parse($j->tanggal)->format('Y-m-d');
+                $mulai = Carbon::parse($tgl . ' ' . $j->jam_mulai);
+                $selesai = Carbon::parse($tgl . ' ' . $j->jam_selesai);
+                if ($selesai->lessThanOrEqualTo($mulai)) {
+                    $selesai->addDay();
+                }
+                return $selesai->isFuture();
+            });
 
         // ==========================================
         // 3. DATA JADWAL HARI INI

@@ -247,6 +247,71 @@
                             @endif
                         </div>
                     </div>
+
+                    @if ($statusEfektif === 'selesai')
+                        @php
+                            $errKes = $errors->getBag('kesimpulan');
+                            $adaError = $errKes->any() && (int) session('kesimpulan_id') === $sesi->id;
+                        @endphp
+                        <div class="pt-4 border-t border-line/50 space-y-3" x-data="{ buka: {{ $adaError ? 'true' : 'false' }} }">
+                            @if ((int) session('kesimpulan_ok') === $sesi->id)
+                                <div class="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl px-3 py-2">Kesimpulan sesi berhasil disimpan.</div>
+                            @endif
+
+                            @if ($sesi->punyaKesimpulan())
+                                <div class="bg-page border border-line rounded-2xl p-4 space-y-2 text-xs text-plum">
+                                    <p class="font-bold">Kesimpulan sesi</p>
+                                    <p><span class="text-muted">Gambaran kondisi:</span><br>{!! nl2br(e($sesi->gambaran_kondisi)) !!}</p>
+                                    <p><span class="text-muted">Kesimpulan:</span><br>{!! nl2br(e($sesi->kesimpulan)) !!}</p>
+                                    <p><span class="text-muted">Saran tindak lanjut:</span><br>{!! nl2br(e($sesi->saran_tindak_lanjut)) !!}</p>
+                                    <p><span class="text-muted">Rujukan:</span> {{ \App\Models\Konsultasi::RUJUKAN[$sesi->rujukan] ?? '-' }}</p>
+                                </div>
+                            @endif
+
+                            <button type="button" @click="buka = !buka"
+                                    class="inline-flex items-center px-4 py-2 bg-plum hover:bg-plum-dark text-white rounded-2xl text-xs font-semibold transition">
+                                {{ $sesi->punyaKesimpulan() ? 'Ubah Kesimpulan' : 'Tulis Kesimpulan' }}
+                            </button>
+
+                            <form method="POST" action="{{ route('konselor.riwayat.kesimpulan', $sesi->id) }}" x-show="buka" style="display: none;" class="space-y-3 bg-white border border-line rounded-2xl p-4">
+                                @csrf
+                                <p class="text-[11px] text-muted">Catatan ini bukan diagnosis medis. Tulis gambaran umum dan saran pendampingan untuk klien.</p>
+
+                                @if ($adaError)
+                                    <div class="text-xs bg-rose-50 text-rose-700 border border-rose-200 rounded-xl px-3 py-2">
+                                        @foreach ($errKes->all() as $pesan)
+                                            <p>{{ $pesan }}</p>
+                                        @endforeach
+                                    </div>
+                                @endif
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-plum mb-1">Gambaran kondisi klien</label>
+                                    <textarea name="gambaran_kondisi" rows="2" required maxlength="2000"
+                                              class="w-full rounded-xl border border-line bg-page px-3 py-2 text-xs text-plum focus:border-mauve focus:ring-mauve">{{ old('gambaran_kondisi', $sesi->gambaran_kondisi) }}</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-plum mb-1">Kesimpulan sesi</label>
+                                    <textarea name="kesimpulan" rows="3" required maxlength="3000"
+                                              class="w-full rounded-xl border border-line bg-page px-3 py-2 text-xs text-plum focus:border-mauve focus:ring-mauve">{{ old('kesimpulan', $sesi->kesimpulan) }}</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-plum mb-1">Saran tindak lanjut (yang perlu dilakukan klien)</label>
+                                    <textarea name="saran_tindak_lanjut" rows="3" required maxlength="3000"
+                                              class="w-full rounded-xl border border-line bg-page px-3 py-2 text-xs text-plum focus:border-mauve focus:ring-mauve">{{ old('saran_tindak_lanjut', $sesi->saran_tindak_lanjut) }}</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-plum mb-1">Perlu rujukan?</label>
+                                    <select name="rujukan" required class="w-full rounded-xl border border-line bg-page px-3 py-2 text-xs text-plum focus:border-mauve focus:ring-mauve">
+                                        @foreach (\App\Models\Konsultasi::RUJUKAN as $nilai => $label)
+                                            <option value="{{ $nilai }}" @selected(old('rujukan', $sesi->rujukan ?? 'tidak_perlu') === $nilai)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <button type="submit" class="px-5 py-2.5 bg-plum hover:bg-plum-dark text-white rounded-2xl text-xs font-semibold transition">Simpan Kesimpulan</button>
+                            </form>
+                        </div>
+                    @endif
                 </div>
             @endforeach
         </div>

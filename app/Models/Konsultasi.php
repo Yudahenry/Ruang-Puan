@@ -9,12 +9,33 @@ class Konsultasi extends Model
 {
     protected $table = 'konsultasis';
 
+    public const RUJUKAN = [
+        'tidak_perlu'           => 'Tidak perlu rujukan',
+        'psikiater'             => 'Psikiater / dokter',
+        'layanan_hukum'         => 'Layanan hukum / LBH',
+        'lembaga_pendampingan'  => 'Lembaga pendampingan (UPTD PPA)',
+    ];
+
+    protected $casts = [
+        'kesimpulan_at' => 'datetime',
+    ];
+
+    public function punyaKesimpulan(): bool
+    {
+        return ! is_null($this->kesimpulan_at);
+    }
+
     protected $fillable = [
         'pemesanan_id',
         'tanggal_konsultasi',
         'jam_konsultasi',
         'status',
         'catatan',
+        'gambaran_kondisi',
+        'kesimpulan',
+        'saran_tindak_lanjut',
+        'rujukan',
+        'kesimpulan_at',
     ];
 
     public function pemesanan()

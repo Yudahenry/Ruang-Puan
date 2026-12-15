@@ -232,7 +232,8 @@ $warnaStatusLaporan = [
                                 </div>
                                 <div class="flex flex-col items-center">
                                     <div class="w-7 h-7 rounded-full {{ $stepVerif ? 'bg-plum text-white shadow-xs' : 'bg-line text-muted' }} flex items-center justify-center font-bold">
-                                        @if($stepVerif)\n <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        @if($stepVerif)
+ <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                         </svg>
                                         @else
@@ -243,7 +244,8 @@ $warnaStatusLaporan = [
                                 </div>
                                 <div class="flex flex-col items-center">
                                     <div class="w-7 h-7 rounded-full {{ $stepProses ? 'bg-plum text-white shadow-xs' : 'bg-line text-muted' }} flex items-center justify-center font-bold">
-                                        @if($stepProses)\n <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        @if($stepProses)
+ <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                         </svg>
                                         @else
@@ -254,7 +256,8 @@ $warnaStatusLaporan = [
                                 </div>
                                 <div class="flex flex-col items-center">
                                     <div class="w-7 h-7 rounded-full {{ $stepSelesai ? 'bg-emerald-600 text-white shadow-xs' : 'bg-line text-muted' }} flex items-center justify-center font-bold">
-                                        @if($stepSelesai)\n <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        @if($stepSelesai)
+ <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                         </svg>
                                         @else

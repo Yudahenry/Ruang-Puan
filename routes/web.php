@@ -192,6 +192,7 @@ Route::middleware(['auth', 'verified', 'role:konselor'])->prefix('konselor')->na
             return redirect()->route('konselor.dashboard', ['modal' => 'chat']);
         })->name('chat');
         Route::get('/riwayat', [RiwayatSesiController::class, 'index'])->name('riwayat');
+        Route::post('/riwayat/{id}/kesimpulan', [\App\Http\Controllers\Konselor\KesimpulanController::class, 'simpan'])->whereNumber('id')->name('riwayat.kesimpulan');
     });
 });
 

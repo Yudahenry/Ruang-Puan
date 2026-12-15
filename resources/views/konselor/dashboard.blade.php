@@ -302,7 +302,9 @@
                             $namaKlien = $pemesanan->user->nama ?? $pemesanan->user->name ?? 'Klien';
                             $initialsKlien = collect(explode(' ', trim($namaKlien)))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('');
                             $isNext = isset($nextSesi) && $nextSesi->id === $pemesanan->id;
-                            $sesiSelesai = $pemesanan->status === 'selesai';
+                            $jdw = $pemesanan->jadwal;
+                            $akhirSesi = $jdw ? \Carbon\Carbon::parse(\Carbon\Carbon::parse($jdw->tanggal)->format('Y-m-d') . ' ' . $jdw->jam_selesai) : null;
+                            $sesiSelesai = $pemesanan->status === 'selesai' || ($akhirSesi && $akhirSesi->isPast());
                         @endphp
                         <div class="flex items-center justify-between p-4 rounded-2xl bg-page border-l-4 {{ $sesiSelesai ? 'border-l-stone-400' : ($isNext ? 'border-l-mauve' : 'border-l-sky-500') }} border border-line hover:border-mauve/50 transition">
                             <div class="flex items-center space-x-3.5">

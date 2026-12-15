@@ -102,7 +102,7 @@ class AdminLaporanController extends Controller
         $laporan = Laporan::findOrFail($id);
         $catatan = $request->input('catatan');
 
-        $service->adminVerifikasiAwal($laporan, auth()->user(), $catatan);
+        $service->adminVerifikasiAwal($laporan, $this->adminUser(), $catatan);
 
         return redirect()->route('admin.laporan.show', $laporan->id)
                          ->with('success', 'Laporan berhasil diverifikasi.');
@@ -126,7 +126,7 @@ class AdminLaporanController extends Controller
             $service->teruskanKeInstansi(
             $laporan,
             $instansi,
-            auth()->user(),
+            $this->adminUser(),
             $request->filled('batas_respons_jam') ? (int) $request->batas_respons_jam : null,
             $request->catatan
         );
@@ -146,7 +146,7 @@ class AdminLaporanController extends Controller
         $penugasan = PenugasanLaporan::with('laporan')->findOrFail($penugasanId);
         $catatan = $request->input('catatan') ?? $request->input('catatan_admin');
 
-        $service->adminSetujuiBukti($penugasan, auth()->user(), $catatan);
+        $service->adminSetujuiBukti($penugasan, $this->adminUser(), $catatan);
 
         return redirect()->route('admin.laporan.show', $penugasan->laporan_id)
                          ->with('success', 'Bukti penanganan disetujui. Laporan resmi dinyatakan selesai.');
@@ -165,7 +165,7 @@ class AdminLaporanController extends Controller
 
         $penugasan = PenugasanLaporan::with('laporan')->findOrFail($penugasanId);
 
-        $service->adminTolakBukti($penugasan, auth()->user(), $catatan);
+        $service->adminTolakBukti($penugasan, $this->adminUser(), $catatan);
 
         return redirect()->route('admin.laporan.show', $penugasan->laporan_id)
                          ->with('success', 'Bukti penanganan ditolak. Penugasan dikembalikan ke status sedang ditangani.');
@@ -181,5 +181,22 @@ class AdminLaporanController extends Controller
         abort_unless(Storage::disk('local')->exists($bukti->file_path), 404, 'File bukti tidak ditemukan di penyimpanan server.');
 
         return Storage::disk('local')->response($bukti->file_path, $bukti->nama_asli);
+    }
+
+    /**
+     * Admin yang login lewat guard 'admin' bertipe Admin, sedangkan service butuh User.
+     */
+    private function adminUser(): \App\Models\User
+    {
+        $akun = auth()->user();
+
+        if ($akun instanceof \App\Models\Admin) {
+            $akun = $akun->user
+                ?? \App\Models\User::where('role', 'admin')->where('email', $akun->email)->first();
+        }
+
+        abort_unless($akun instanceof \App\Models\User, 403, 'Akun admin tidak terhubung ke data pengguna.');
+
+        return $akun;
     }
 }
